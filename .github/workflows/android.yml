@@ -1,5 +1,9 @@
-name: Build Forest
-on: [push, workflow_dispatch]
+name: Build Octopus
+on:
+  push:
+    branches: [octopus]
+    paths: ['app/**']
+  workflow_dispatch:
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -7,7 +11,7 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -20,12 +24,12 @@ jobs:
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Forest
-          path: app/build/outputs/apk/debug/Forest.apk
+          name: Octopus
+          path: app/build/outputs/apk/debug/Octopus.apk
       - name: Publish APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          APK=app/build/outputs/apk/debug/Forest.apk
-          gh release view forest-preview >/dev/null 2>&1 || gh release create forest-preview --title "Forest Android preview" --notes "Installable debug preview; not device tested." --prerelease
-          gh release upload forest-preview "$APK" --clobber
+          APK=app/build/outputs/apk/debug/Octopus.apk
+          gh release view octopus-preview >/dev/null 2>&1 || gh release create octopus-preview --title "Octopus Android preview" --notes "Installable debug preview; not device tested." --prerelease
+          gh release upload octopus-preview "$APK" --clobber
