@@ -3,13 +3,14 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - run: sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -19,3 +20,10 @@ jobs:
         with:
           name: Forest
           path: app/build/outputs/apk/debug/Forest.apk
+      - name: Publish APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=app/build/outputs/apk/debug/Forest.apk
+          gh release view forest-preview >/dev/null 2>&1 || gh release create forest-preview --title "Forest Android preview" --notes "Installable debug preview; not device tested." --prerelease
+          gh release upload forest-preview "$APK" --clobber
