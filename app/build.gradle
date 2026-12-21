@@ -1,5 +1,6 @@
 plugins { id 'com.android.application' version '8.5.2' }
 android { namespace 'org.nuentoter.forest'; compileSdk 34
- defaultConfig { applicationId 'org.nuentoter.octopus'; minSdk 23; targetSdk 34; versionCode 12; versionName '0.9.3' }
+ defaultConfig { applicationId 'org.nuentoter.octopus'; minSdk 23; targetSdk 34; versionCode 13; versionName '1.0.0' }
  applicationVariants.all { variant -> variant.outputs.all { outputFileName = 'Octopus.apk' } }
 }
+
