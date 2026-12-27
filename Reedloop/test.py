@@ -16,6 +16,15 @@ with sync_playwright() as pw:
  p.wait_for_timeout(700)
  print(errors,ev('[running,step,audio.state]'))
  assert ev('running&&step>2')
+ p.click('#mixBtn')
+ p.locator('#fader8').fill('0')
+ p.locator('#fader8').dispatch_event('change')
+ assert ev('parse(localStorage.vibe).levels[8]===0 && valueFor(9)===46')
+ p.locator('#calm').uncheck()
+ assert ev('!doc.calm')
+ p.click('#resetMix')
+ assert ev('doc.calm && valueFor(8)===42')
+ p.click('#mixDone')
  p.click('#guide')
  p.locator('#evolve').uncheck()
  assert ev('parse(localStorage.vibe).evolve===false')
@@ -110,6 +119,20 @@ with sync_playwright() as pw:
  }""")
  assert min(organs)>.00001 and len(set(organs))==6,organs
  print('Organ power',organs)
+ isolation=ev("""async()=>{
+ let results=[];
+ for(let [kit,kick] of [[0,0],[0,46],[42,0]]){
+  doc={...blank(),genre:2,levels:defaultLevels.slice(),lines:[8,9].map(c=>({c,w:7,p:[0,500,1000,510]}))};
+  doc.levels[8]=kit;doc.levels[9]=kick;update();
+  audio=new OfflineAudioContext(2,48000,24000);bus=audio.createGain();bus.connect(audio.destination);
+  for(let k=0;k<16;k++)schedule(k,k*.1,.1);
+  let data=(await audio.startRendering()).getChannelData(0);
+  results.push(data.reduce((s,x)=>Math.max(s,Math.abs(x)),0))
+ }
+ return results
+ }""")
+ print('Muted, kick only, kit only',isolation)
+ assert isolation[0]<.00001 and min(isolation[1:])>.01
  results=ev("""async()=>{
  const old=blank();delete old.genre;
  if(parse(JSON.stringify(old)).genre!==5)throw Error('2.0 migration');

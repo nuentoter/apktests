@@ -56,15 +56,29 @@ dialog p{line-height:1.5}#toast{position:absolute;bottom:12px;left:50%;transform
 @media(max-height:489px){#pens button{font-size:9px}#pens i{width:19px}}
 #organMenu{background:#883e22;color:white;font-size:13px;min-height:39px;max-width:134px}
 #organMenu[hidden]{display:none}
+#mixBtn{background:#28263f;color:white;font-size:13px;min-height:37px}
+#faders label{display:grid;grid-template-columns:65px 1fr 28px;align-items:center;gap:7px;font-size:13px}
+#faders strong{border-left:5px solid var(--ink);padding-left:6px}
+#faders input{width:100%;accent-color:var(--ink);height:31px;margin:0}
+#faders output{text-align:right;font-variant-numeric:tabular-nums}
+#mixer{max-height:93vh;overflow:auto}#mixer p{font-size:13px;margin:8px 0}
+#mixer header{position:sticky;top:-20px;background:#fffdf7;z-index:2;padding:5px 0}
+#mixer label.row{font-size:14px;margin:9px 0}#calm{width:20px;height:20px;accent-color:#6045c8}
+#mixer .row button{flex:1}#listen{background:#29273f;color:white}
+@media(max-width:390px){header small{display:none}header{gap:5px}#new,#menu,#mixBtn{padding:0 8px}}
 </style>
 <main>
-<header><svg style="width:39px;height:38px" viewBox="0 0 40 40"><path stroke="#6744db" stroke-width="6" d="M4 24 Q17 -12 16 20 T36 15"/><path stroke="#f05c42" stroke-width="6" d="M5 32L33 8"/></svg><h1>Reedloop</h1><small>VIBE</small><button id=new class=push>＋ New</button><button id=menu aria-label="Project and help">•••</button></header>
+<header><svg style="width:39px;height:38px" viewBox="0 0 40 40"><path stroke="#6744db" stroke-width="6" d="M4 24 Q17 -12 16 20 T36 15"/><path stroke="#f05c42" stroke-width="6" d="M5 32L33 8"/></svg><h1>Reedloop</h1><small>VIBE</small><button id=mixBtn class=push>Mix</button><button id=new>＋ New</button><button id=menu aria-label="Project and help">•••</button></header>
 <div class=row id=style><select id=genre aria-label="Genre"><option>80s Synthwave</option><option>Psytrance</option><option>DnB / Jungle</option><option>IDM</option><option>Trip Hop</option><option>Classic</option></select><strong id=tempo></strong><button class=push id=guide>FX + Roles</button></div>
 <div id=paper><canvas id=art></canvas><canvas id=overlay></canvas><div id=hint hidden>Pick a color and draw<br>Higher strokes play higher phrases</div><div id=toast hidden></div></div>
 <nav><button id=undo aria-label=Undo><svg viewBox="0 0 24 24"><path d="M9 4L3 10l6 6M4 10h11a5 5 0 010 10h-3"/></svg></button><button id=redo aria-label=Redo><svg style="transform:scaleX(-1)" viewBox="0 0 24 24"><path d="M9 4L3 10l6 6M4 10h11a5 5 0 010 10h-3"/></svg></button><select hidden id=organMenu aria-label="Organ sound"></select><span id=role></span><select id=bowStyle aria-label="Strings articulation" hidden><option>Auto</option><option>Bow</option><option>Pluck</option><option>Stab</option></select><button id=erase class=push aria-label="Erase whole strokes"><svg viewBox="0 0 24 24"><path d="M3 14L15 2l7 7-11 11H9zM9 8l7 7M9 20h13"/></svg></button><button id=width aria-label="Marker thickness"><i></i></button></nav>
 <section id=pens></section>
 <footer><button id=play>▷ Play</button><button id=remix><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path stroke-width="3" d="M8 8h.1M12 12h.1M16 16h.1"/></svg>Remix</button><select id=feel aria-label="Tempo"><option>Drift</option><option>Groove</option><option>Rush</option></select></footer>
 </main>
+<dialog id=mixer><header><h1>Quiet radio</h1><button class=push id=mixDone>Done</button></header>
+<p>Adjust each color as the picture plays. Kick controls all bass drum hits, including those in black grooves.</p>
+<div id=faders></div><label class=row><input type=checkbox id=calm>Sparser fills and softer strikes</label>
+<div class=row><button id=listen>Play</button><button id=resetMix>Reset mix</button></div></dialog>
 <dialog id=help><header><h1>Sketchbook</h1><button class=push id=close>Done</button></header>
 <section id=panel><strong id=titleFx></strong><p id=description></p><label class=row>FX <input id=depth type=range min=0 max=100><b id=percent></b></label></section><div id=story><label class=row><input type=checkbox id=evolve> Evolve over four passes</label><p id=tip></p></div><div id=roles></div><p>Switch genres to hear the same picture with new parts. Each color follows a shared chord progression. Draw higher for brighter tones or busier drums.</p><p>Draw from anywhere. Play scans left to right. Stack colors for harmony or leave space for silence. The dot changes marker size. The eraser removes whole strokes.</p>
 <p>Choose the brown Organ marker to change its sound for the whole drawing. Auto follows the genre. Original restores the earlier organ.</p><p>Use burgundy Strings for cello at the bottom and violin at the top. Choose Auto for the genre's playing style or pick Bow, Pluck or Stab for the next stroke. Layer up to three string lines at once.</p>
@@ -238,25 +252,25 @@ function slice(index,t,b,v,rate){
  src.buffer=breakBuffer(alternate(6));src.playbackRate.value=rate;
  a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(v,t+.001);
  a.gain.setValueAtTime(v,t+b*.84);a.gain.linearRampToValueAtTime(0,t+b);
- src.connect(a).connect(rack().inputs[8]);src.start(t,index*.125);src.stop(t+b)
+ src.connect(a).connect(strip(8));src.start(t,index*.125);src.stop(t+b)
 }
 function burst(t,d,hz,v,p=0){
  let o=audio.createOscillator(),a=gain(0);
  o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(hz*.48,t+d);
  a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(v,t+.001);a.gain.exponentialRampToValueAtTime(.0001,t+d);
- o.connect(a).connect(pan(p)).connect(rack().inputs[8]);o.start(t);o.stop(t+d)
+ o.connect(a).connect(pan(p)).connect(strip(8));o.start(t);o.stop(t+d)
 }
 function groove(k,y,t,b,onset){
  let g=doc.genre,d=band(),j=k%16,h=1-y/1000,bar=k>>4,fill=bar===3&&j>=12;
  let kick=kickAt(k),sn=has(d.sn,j),lift=phase===3?.13:phase===2?-.14:0;
- h=clamp(h+lift);
+ h=clamp(h+lift);if(doc.calm!==false)h*=.51;
  if(g===2){
   const cuts=['0123456789abcdef','015347608ba3ce47','0823476b01a3c7e3','0326477501abc434'];
   let index=parseInt(cuts[h<.3?0:(bar+phase)%4][j],16);
   if(h<.3&&has('29',j))index=5;
   if(onset&&!sn)index=0;
-  let count=(h>.52&&has('7e',j)||fill&&h>.32&&j===15)?(h>.8?4:2):1;
-  for(let i=0;i<count;i++)slice(count>1?4:index,t+i*b/count,b/count,.68/(1+.34*i),1.26+.06*i+.09*h);
+  let count=(h>.52&&has('7e',j)||fill&&h>.45&&j===15)?(h>.8?4:2):1;
+  for(let i=0;i<count;i++)slice(count>1?4:index,t+i*b/count,b/count,(doc.calm===false?.68:.49)/(1+.34*i),1.26+.06*i+.09*h);
   if(index===0||index===10||index===2||index===9)hit(0,t,index===9?.39:.84,1.13);
   if(h>.65&&j===6)hit(5,t,.48);
   return
@@ -266,8 +280,8 @@ function groove(k,y,t,b,onset){
   if(kick||onset)hit(0,t,.85,.97);
   if(sn)hit(3,t,.56,1.24);
   if(x%5===1||x%7===0||h>.65&&j%2)burst(t+.003,.014+.03*h,620+random(49,x)*4300,.11,random(37,x)*1.7-.85);
-  if(x%11===3||fill&&h>.45){
-   let n=2+Math.floor(h*4);
+  if(x%(doc.calm===false?11:23)===3||fill&&h>.47){
+   let n=2+Math.floor(h*(doc.calm===false?4:1));
    for(let i=0;i<n;i++)hit(i%2?3:2,t+b*.83*i/n,.39/(1+i*.48),.73+i*.28)
   }
   if(!kick&&!sn&&x%3===1)hit(4,t,.28,1.32);
@@ -312,7 +326,7 @@ function arrange(c,k,y,t,b,start){
  if(doc.genre===1&&c===3)volume*=.81;
  if(doc.genre===2&&c===4)volume*=1.24;
  if(doc.genre===4&&c===6)volume*=1.24;
- if(c===4&&(score[k][9]?grayBeat(k):score[k][8]&&kickAt(k)))volume*=.65;
+ 
  if(['Accent','Sparkle','Texture','Answer','Pad','Drone'].includes(role))volume*=.64;
  if(role==='Lead')volume*=1.18;
  let notes=voicing(c,k,y);
@@ -358,7 +372,10 @@ function example(){
 }
 function parse(s){
  if(s.length>524288)throw Error();
- let d=JSON.parse(s);if(d.organ!==undefined&&(!Number.isInteger(d.organ)||d.organ<0||d.organ>7))throw Error();if(d.evolve!==undefined&&typeof d.evolve!=='boolean')throw Error();if(d.fx!==undefined&&(!Array.isArray(d.fx)||d.fx.length!==5||!d.fx.every(x=>Number.isInteger(x)&&x>=0&&x<=100)))throw Error();if(d.genre===undefined)d.genre=5;if(!Number.isInteger(d.genre)||d.genre<0||d.genre>5)throw Error();
+ let d=JSON.parse(s);
+ if(d.calm!==undefined&&typeof d.calm!=='boolean')throw Error();
+ if(d.levels!==undefined&&(!Array.isArray(d.levels)||d.levels.length!==11||!d.levels.every(x=>Number.isInteger(x)&&x>=0&&x<=120)))throw Error();
+ if(d.organ!==undefined&&(!Number.isInteger(d.organ)||d.organ<0||d.organ>7))throw Error();if(d.evolve!==undefined&&typeof d.evolve!=='boolean')throw Error();if(d.fx!==undefined&&(!Array.isArray(d.fx)||d.fx.length!==5||!d.fx.every(x=>Number.isInteger(x)&&x>=0&&x<=100)))throw Error();if(d.genre===undefined)d.genre=5;if(!Number.isInteger(d.genre)||d.genre<0||d.genre>5)throw Error();
  if(d.format!=='Vibe2'||!Number.isInteger(d.seed)||![0,1,2].includes(d.feel)||!Array.isArray(d.lines)||d.lines.length>3000)throw Error();
  for(let l of d.lines)if((l.style!==undefined&&![0,1,2,3].includes(l.style))||!Number.isInteger(l.c)||!colors[l.c]||!Number.isInteger(l.w)||l.w<1||l.w>100||!Array.isArray(l.p)||l.p.length%2||!l.p.length||!l.p.every(x=>Number.isInteger(x)&&x>=0&&x<=1000))throw Error();
  return d
@@ -376,7 +393,8 @@ $('depth').onchange=e=>{
  let fx=(doc.fx||Array(5).fill(75)).slice();fx[doc.genre]=+e.target.value;commit({...doc,fx})
 };
 function update(){
- if(running&&bus&&playingGenre!==doc.genre){halt();start()}
+ showMix();
+ if(running&&bus&&(playingGenre!==doc.genre||mixGraphs.get(bus)?.organ!==organId())){halt();start()}
  roleUI();
  $('undo').disabled=!past.length;$('redo').disabled=!future.length;$('feel').selectedIndex=doc.feel;
  try{localStorage.vibe=JSON.stringify(doc)}catch{say('Storage full. Export your sketch.')}
@@ -389,10 +407,10 @@ function commit(d){
 function restoreProject(str){try{let d=parse(str);halt();commit(d)}catch{say('Choose a Reedloop Vibe project')}}
 $('undo').onclick=()=>{if(past.length){future.push(doc);doc=past.pop();update()}};
 $('redo').onclick=()=>{if(future.length){past.push(doc);doc=future.pop();update()}};
-$('new').onclick=()=>{halt();choose(ink);commit({...blank(),genre:doc.genre,feel:doc.feel,fx:doc.fx,evolve:doc.evolve,organ:doc.organ})};
+$('new').onclick=()=>{halt();choose(ink);commit({...blank(),genre:doc.genre,feel:doc.feel,fx:doc.fx,evolve:doc.evolve,organ:doc.organ,levels:doc.levels,calm:doc.calm})};
 $('guide').onclick=$('menu').onclick=()=>$('help').showModal();
 $('close').onclick=()=>$('help').close();
-$('demo').onclick=()=>{$('help').close();halt();commit({...example(),genre:doc.genre,fx:doc.fx,evolve:doc.evolve,organ:doc.organ})};
+$('demo').onclick=()=>{$('help').close();halt();commit({...example(),genre:doc.genre,fx:doc.fx,evolve:doc.evolve,organ:doc.organ,levels:doc.levels,calm:doc.calm})};
 $('save').onclick=()=>{
  let s=JSON.stringify(doc);if(window.Device)return Device.save(s);
  let a=document.createElement('a');a.download='Reedloop-Vibe.json';a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
@@ -476,7 +494,7 @@ async function unlock(){
    return b
   }
   kitBuffers=pcm.map(decodePCM);for(let p of stringBank)p.buffer=decodePCM(p.pcm);
-  liveBus=audio.createGain();liveBus.connect(audio.destination)
+  liveBus=gain(.7);liveBus.connect(audio.destination)
  }
  await ready
 }
@@ -632,18 +650,177 @@ function rack(){
  r={id,inputs,wet,stringSend:send,stop(){lfos.forEach(o=>o.stop());wet.disconnect();racks.delete(dest)}};
  racks.set(dest,r);return r
 }
+// All instrument paths pass through a strip before the dry mix and effects sends.
+const defaultLevels=[86,80,71,65,74,66,86,80,42,46,84];
+const mixGraphs=new WeakMap(),roomBuffers=new WeakMap();
+const valueFor=i=>(doc.levels||defaultLevels)[i];
+const channels=[8,9,4,0,1,2,3,5,6,7,10];
+function showMix(){
+ channels.forEach(i=>{
+  $('fader'+i).value=valueFor(i);
+  $('read'+i).textContent=valueFor(i)||'Off';
+  adjust(i,valueFor(i))
+ });
+ $('calm').checked=doc.calm!==false
+}
+function adjust(i,value){
+ $('read'+i).textContent=value||'Off';
+ for(let dest of [bus,liveBus]){
+  const line=mixGraphs.get(dest)?.lines[i];
+  if(line)line.trim.gain.setTargetAtTime(value/100,dest.context.currentTime,.019)
+ }
+}
+for(const i of channels){
+ let l=document.createElement('label');l.style.setProperty('--ink',colors[i]);
+ l.innerHTML='<strong>'+names[i]+'</strong><input type=range min=0 max=120 id=fader'+i+'><output id=read'+i+'></output>';
+ $('faders').append(l);
+ $('fader'+i).oninput=e=>adjust(i,+e.target.value);
+ $('fader'+i).onchange=e=>{
+  let levels=(doc.levels||defaultLevels).slice();levels[i]=+e.target.value;commit({...doc,levels})
+ }
+}
+$('mixBtn').onclick=()=>{showMix();$('mixer').showModal()};
+$('mixDone').onclick=()=>$('mixer').close();
+$('resetMix').onclick=()=>commit({...doc,levels:defaultLevels.slice(),calm:true});
+$('calm').onchange=e=>commit({...doc,calm:e.target.checked});
+$('listen').onclick=()=>$('play').click();
+function shelf(type,hz,db){
+ let node=filter(hz,type);node.gain.value=db;node.Q.value=.78;return node
+}
+function smoothComp(threshold,ratio,attack,release){
+ let comp=audio.createDynamicsCompressor();
+ comp.threshold.value=threshold;comp.knee.value=12;comp.ratio.value=ratio;
+ comp.attack.value=attack;comp.release.value=release;return comp
+}
+function space(dest){
+ const reverb=audio.createConvolver(),g=doc.genre,sr=audio.sampleRate;
+ if(!roomBuffers.has(audio))roomBuffers.set(audio,[]);
+ let table=roomBuffers.get(audio);
+ if(!table[g]){
+  let n=Math.floor(sr*[1.2,.79,.72,1.08,1.46,1.65][g]),ir=audio.createBuffer(2,n,sr);
+  let seed=215;
+  for(let i=0;i<2;i++){
+   let a=ir.getChannelData(i),last=0;
+   for(let j=Math.floor(.019*sr);j<n;j++){
+    seed=(1664525*seed+1013904223)|0;
+    last=last*.68+.32*seed/2147483648;
+    a[j]=last*Math.exp(-6*j/n)
+   }
+  }
+  table[g]=ir
+ }
+ reverb.buffer=table[g];
+ reverb.connect(filter(240,'highpass')).connect(filter(5100)).connect(gain(.38)).connect(dest);
+ return reverb
+}
+function strip(i){
+ let graph=mixGraphs.get(bus);
+ let fx=band()?rack():null;
+ if(!graph||graph.fx!==fx||graph.genre!==doc.genre||graph.organ!==organId()){
+  graph={genre:doc.genre,organ:organId(),fx,room:space(bus),lines:[]};mixGraphs.set(bus,graph)
+ }
+ if(graph.lines[i])return graph.lines[i].input;
+ let input=gain(1),trim=gain(valueFor(i)/100),duck=gain(1);
+ let highpass=filter([190,148,205,98,29,240,90,72,58,33,68][i],'highpass');
+ highpass.Q.value=-3;
+ let tone=shelf('peaking',[2900,1400,3800,2650,176,4650,470,355,3300,92,245][i],[-1.7,1,-2.6,-3.1,1.5,-3,1.2,-1.4,-3,-1.5,-1.3][i]);
+ input.connect(highpass).connect(tone);
+ let edge=shelf('highshelf',i===8?3700:5600,i===8?-5:i===9?-4:-1.25);
+ tone.connect(edge);
+ let comp=smoothComp(i===8||i===9?-19:-16,i>=8?2.35:1.65,i===9?.011:.018,i===4?.1:.17);
+ edge.connect(comp).connect(trim).connect(duck);
+ let dest=fx&&i<9?fx.inputs[i]:bus;
+ if(!fx&&i<7)duck.connect(pan([-.17,.21,-.27,.09,0,.31,-.14][i])).connect(dest);
+ else duck.connect(dest);
+ if(i!==4&&i!==9)duck.connect(gain([.39,.3,.43,.16,0,.41,.31,.14,.1,0,.35][i])).connect(graph.room);
+ if(fx&&i===10)duck.connect(gain(i===7?.32:.22)).connect(fx.stringSend);
+ if(i===7&&organId()===5)duck.connect(cathedral(bus));
+ graph.lines[i]={input,trim,duck};
+ return input
+}
+// Key the bass envelope from actual scheduled kicks, including the gray lane.
+function duckBass(t,velocity){
+ if(bus===liveBus||!score.some(s=>s[4])||!valueFor(9))return;
+ strip(4);
+ let v=mixGraphs.get(bus).lines[4].duck.gain;
+ let dip=Math.min(.32,.66*velocity*valueFor(9)/100);
+ v.cancelScheduledValues(t);v.setTargetAtTime(1-dip,t,.004);
+ v.setTargetAtTime(1,t+.025,.033)
+}
+const classicSounds=[
+ ['Air','st',2,3,.25,38,2350,1260,.63,1],
+ ['Cane','tw',1,4,.24,24,1780,810,.59,1],
+ ['Glass','ss',3,0,.16,4,3800,1620,.14,1],
+ ['Saw','at',2,2,.36,14,1900,410,.32,1],
+ ['Bass','ts',1,0,.53,8,720,165,.69,1],
+ ['Bell','ss',2.71,0,.3,3,4100,1340,.13,1],
+ ['Keys','ts',2,2,.34,8,2750,730,.28,1]
+];
+const airBuffers=new WeakMap();
+function transient(dest,t,seconds,frequency,amount){
+ if(!airBuffers.has(audio)){
+  let buf=audio.createBuffer(1,audio.sampleRate,audio.sampleRate),arr=buf.getChannelData(0),seed=121;
+  for(let k=0;k<arr.length;k++){seed=(1664525*seed+1013904223)|0;arr[k]=seed/2147483648}
+  airBuffers.set(audio,buf)
+ }
+ let src=audio.createBufferSource(),a=gain(0),bp=filter(Math.min(9200,frequency),'bandpass');
+ src.buffer=airBuffers.get(audio);bp.Q.value=1.35;
+ a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(amount,t+.006);a.gain.exponentialRampToValueAtTime(.0001,t+seconds);
+ src.connect(bp).connect(a).connect(dest);src.start(t,.08*random(clockSlot,33));src.stop(t+seconds+.01)
+}
+// Additional partials are enveloped independently of the body of each note.
+function details(c,hz,t,len,level,bright,out,genre){
+ const partial=(ratio,v,d,detune=0,type='sine')=>{
+  if(ratio*hz>audio.sampleRate*.43)return;
+  let o=audio.createOscillator(),a=gain(0);o.frequency.value=hz*ratio;o.detune.value=detune;o.type=type;
+  a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(level*v,t+Math.min(.011,d*.18));
+  a.gain.exponentialRampToValueAtTime(.00001,t+d);
+  o.connect(a).connect(out);o.start(t);o.stop(t+d+.005)
+ };
+ if(c===0){
+  transient(out,t,Math.min(.66,len+.04),hz*2.8,level*.32);
+  partial(2,.13,Math.min(len,.23),4)
+ }else if(c===1){
+  partial(3,.19+.08*bright,len*.86,-2);
+  partial(5,.078,len*.48,3);
+  transient(out,t,.092,1360,level*.16)
+ }else if(c===2){
+  partial(2.013,.26,len*.82);partial(3.94,.095,len*.33);
+  partial(1,.39,len+.29,6)
+ }else if(c===3){
+  partial(1,.31,len+.055,-8,'triangle');partial(2,.1,len*.46,6)
+ }else if(c===4){
+  partial(2,.27,len*.93,0,'triangle');partial(3,.16,len*.68);
+  if(genre===4||genre===5)transient(out,t,.055,860,level*.21)
+ }else if(c===5){
+  partial(1.506,.18,len+.14);partial(2.39,.15,len*.51);partial(4.13,.052,len*.25);
+  partial(1,.42,len+.47,-4)
+ }else if(c===6){
+  partial(2.004,.23,len*.74);partial(1,.32,len+.28,3);
+  transient(out,t,.039,1450,level*.19)
+ }
+}
+
 const waves={s:'sine',a:'sawtooth',w:'square',t:'triangle'};
 function voice(c,m,t,b,g,gate,brightness=.55){
- const genre=doc.genre,[,pair,ratio,cents,mix,ms,top,end,sustain,q]=patches[genre][c];
+ const genre=doc.genre,[,pair,ratio,cents,mix,ms,top,end,sustain,q]=(patches[genre]||classicSounds)[c];
  let hz=440*2**((m-69)/12),len=b*(gate||2.4),attack=Math.min(ms/1000,len*.29);
  let amp=gain(0),f=filter(top),peak=g*[.108,.098,.088,.083,.218,.077,.083,.071][c];
  let opening=top*(.52+.86*brightness);
  if(genre===1&&c===3)opening=880+brightness*5800;
  if(genre===0&&c===4)opening=520+brightness*1590;
  if(genre===4&&c===6)opening=3100;
- f.Q.value=q;f.frequency.setValueAtTime(opening,t);
+ const out=strip(c);
+ details(c,hz,t,len,peak,brightness,out,genre);
+ if(c===3)opening*=.81;
+ if(c===1)opening*=.91;
+ f.Q.value=Math.min(q,5.5);f.frequency.setValueAtTime(opening,t);
  f.frequency.exponentialRampToValueAtTime(Math.max(end,hz*.98),t+len*(c===4?.39:.72));
- f.connect(amp).connect(rack().inputs[c]);
+ if(c===1){
+  let body=shelf('peaking',850+500*brightness,3.4);
+  f.connect(body).connect(amp)
+ }else f.connect(amp);
+ amp.connect(out);
  amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(peak,t+attack);
  amp.gain.exponentialRampToValueAtTime(peak*sustain,t+len*.78);
  amp.gain.exponentialRampToValueAtTime(.00001,t+len);
@@ -653,14 +830,14 @@ function voice(c,m,t,b,g,gate,brightness=.55){
   if(c===0||genre===1&&c===3){
    o.detune.setValueAtTime(det-(c===0?33:90),t);o.detune.linearRampToValueAtTime(det,t+attack)
   }
-  if(!i&&genre===4&&c===6){
-   let tine=audio.createOscillator(),index=gain(hz*.61);tine.frequency.value=hz*2;
-   index.gain.setValueAtTime(hz*.61,t);index.gain.exponentialRampToValueAtTime(.1,t+Math.min(.33,len));
+  if(!i&&c===6){
+   let tine=audio.createOscillator(),index=gain(hz*.61);tine.frequency.value=hz*[2,3,2,4,2,2][genre];
+   index.gain.setValueAtTime(hz*(.22+.51*brightness),t);index.gain.exponentialRampToValueAtTime(.1,t+Math.min(.33,len));
    tine.connect(index).connect(o.frequency);tine.start(t);tine.stop(t+len)
   }
-  if((genre===0&&c===3||genre===4&&c===0)&&len>.17){
+  if((genre===0&&c===3||c===0||c===1)&&len>.17){
    let lfo=audio.createOscillator(),depth=gain(0);lfo.frequency.value=genre===0?5.1:4.4;
-   depth.gain.setValueAtTime(0,t+.08);depth.gain.linearRampToValueAtTime(genre===0?12:7,t+len*.85);
+   depth.gain.setValueAtTime(0,t+.08);depth.gain.linearRampToValueAtTime(c===0?10:c===1?6:9,t+len*.85);
    lfo.connect(depth).connect(o.detune);lfo.start(t);lfo.stop(t+len)
   }
   if(genre===1&&c===2){
@@ -675,7 +852,7 @@ function voice(c,m,t,b,g,gate,brightness=.55){
  }
 }
 function kitHit(src,a,i,t){
- let out=rack().inputs[8],g=doc.genre;
+ let out=strip(i===0?9:8),g=doc.genre;
  let eq=filter([8700,12100,14500,10800,4600][g]);eq.Q.value=[1,2,1,3,.5][g];
  a.connect(eq).connect(out);
  if(i===0){
@@ -693,7 +870,7 @@ function kitHit(src,a,i,t){
 }
 
 function tone(c,m,t,beat,g,gate){
- if(band())return voice(c,m,t,beat,g,gate);
+ if(band()||c<7)return voice(c,m,t,beat,g,gate||[3.8,2.9,3.5,1.7,3.6,6,4,9][c]);
  let hz=440*Math.pow(2,(m-69)/12),len=[3.8,2.9,3.5,1.7,3.6,6,4,9][c]*beat;
  if(gate)len=gate*beat;
  let osc=audio.createOscillator(),amp=audio.createGain();
@@ -707,10 +884,10 @@ function tone(c,m,t,beat,g,gate){
  if(band()&&c===4)attack=.004;
  amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(peak,t+attack);
  amp.gain.exponentialRampToValueAtTime(peak*(c===7||c===0||band()&&c===4?.68:.13),t+len*.65);
- amp.gain.exponentialRampToValueAtTime(.0001,t+len);amp.connect(bus);osc.start(t);osc.stop(t+len+.01);
+ amp.gain.exponentialRampToValueAtTime(.0001,t+len);amp.connect(strip(c));osc.start(t);osc.stop(t+len+.01);
  if([2,5,6,7].includes(c)){
  let h=audio.createOscillator(),a=audio.createGain();h.frequency.value=hz*(c===5?2.71:c===2?3.01:2);
- a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(peak*.42,t+attack);a.gain.exponentialRampToValueAtTime(.0001,t+len*.5);h.connect(a).connect(bus);h.start(t);h.stop(t+len*.5)
+ a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(peak*.42,t+attack);a.gain.exponentialRampToValueAtTime(.0001,t+len*.5);h.connect(a).connect(strip(c));h.start(t);h.stop(t+len*.5)
  }
 }
 // Kick, two toms and snare, plus closed and open hats.
@@ -730,6 +907,8 @@ function grayBeat(k){
 }
 function hit(i,t,level,rate=1,gray=false){
  if(i===0&&grayOwns&&!gray)return;
+ if(doc.calm!==false)level*=i===0?.86:i===3?.77:i>=4?.74:.82;
+ if(!i)duckBass(t,level);
  const state=performanceState(),alt=alternate(i);
  const digital=[0,1,3].includes(doc.genre),v=velocity(level);
  let idx=36*Number(digital)+6*i+2*v+alt;
@@ -748,14 +927,14 @@ function hit(i,t,level,rate=1,gray=false){
   state.hat=a
  }
  src.start(t);
- if(band())kitHit(src,a,i,t);else a.connect(bus)
+ if(band())kitHit(src,a,i,t);else a.connect(strip(i===0?9:8))
 }
 const beats=[
  [[0,4,8,12],[0,4,8,12,14]],[[0,6,8,11],[0,3,7,10,14]],
  [[0,2,7,10,13],[0,3,6,10,11,14]],[[0,1,6,9,11,14],[0,3,7,9,10,15]]
 ];
 function drums(k,y,t,b,onset){
- let r=clamp(Math.floor((1000-y)/250),3),j=k%16,fill=k%32>=28;
+ let r=clamp(Math.floor((1000-y)/250),doc.calm===false?3:1),j=k%16,fill=k%32>=28;
  let kick=pick(beats[r],r,k>>4).includes(j);
  if(kick||onset)hit(0,t,.91);
  if(j===4||j===12||(r>=2&&j===pick([6,9,15],r,k>>4)))hit(3,t,.86);
@@ -872,8 +1051,7 @@ function stringVoice(m,t,duration,mode,level,balance,previous,k){
  env.gain.linearRampToValueAtTime(peak*(pluck?.09:.71),t+held);
  env.gain.exponentialRampToValueAtTime(.00001,end);
  let out=pan(balance);src.connect(lp).connect(env).connect(out);
- out.connect(bus);
- if(band())out.connect(gain(genre===1?.47:.19)).connect(rack().stringSend);
+ out.connect(strip(10));
  src.start(t,off);src.stop(end+.01)
 }
 
@@ -922,9 +1100,7 @@ function keyVoice(id,m,t,duration,h,volume,index){
  amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(peak,t+attack);
  amp.gain.linearRampToValueAtTime(peak*[.76,.34,.85,.28,.87,.94][id],t+duration);
  amp.gain.exponentialRampToValueAtTime(.00001,end);
- amp.connect(pos);pos.connect(bus);
- if(id===5)pos.connect(cathedral(bus));
- if(band())pos.connect(gain(.38)).connect(rack().stringSend);
+ amp.connect(pos);pos.connect(strip(7));
  function osc(wave,frequency,detune,amount,dest,delay=0){
   let o=audio.createOscillator();o.frequency.value=frequency;o.detune.value=detune;
   if(typeof wave==='string')o.type=wave;else o.setPeriodicWave(wave);
@@ -1067,19 +1243,25 @@ function animate(){
  frame=requestAnimationFrame(animate)
 }
 function halt(){
- generation++;running=false;clearInterval(timer);cancelAnimationFrame(frame);marks=[];
+ $('listen').textContent='Play';generation++;running=false;clearInterval(timer);cancelAnimationFrame(frame);marks=[];
  fx.clearRect(0,0,ov.width,ov.height);$('play').textContent='▷ Play';
  if(bus){let old=bus;racks.get(old)?.stop();bus=null;old.gain.setTargetAtTime(0,audio.currentTime,.009);setTimeout(()=>old.disconnect(),100)}
 }
 function master(input,comp,dest){
- // Fast peak control, with a final bounded soft saturation stage.
- comp.attack.value=.003;comp.release.value=.16;
+ // Preset headroom, tonal balance and gentle glue compression.
+ const g=doc.genre;
+ comp.threshold.value=[-16,-15,-15,-17,-18,-16][g];
+ comp.ratio.value=[2.1,2.3,2.2,1.9,1.85,1.7][g];
+ comp.attack.value=.014;comp.release.value=[.18,.11,.13,.15,.24,.21][g];comp.knee.value=14;
  const limiter=audio.createWaveShaper();
- limiter.curve=Float32Array.from({length:2049},(_,i)=>.94*Math.tanh((i/1024-1)*1.25));
- input.connect(comp).connect(gain([.82,1.28,.76,1.4,.75,1][doc.genre])).connect(limiter).connect(dest)
+ limiter.curve=Float32Array.from({length:4097},(_,i)=>.88*Math.tanh((i/2048-1)*1.2));
+ const warmth=shelf('lowshelf',152,[.35,-.6,.25,.8,1.05,.26][g]);
+ const top=shelf('highshelf',4800,[-1.8,-2.2,-1.9,-2.4,-2.7,-1.2][g]);
+ input.connect(filter(24,'highpass')).connect(warmth).connect(top).connect(comp)
+  .connect(gain([.74,.96,.66,.95,.72,.64][g])).connect(limiter).connect(dest)
 }
 async function start(){
- playingGenre=doc.genre;let id=++generation;running=true;$('play').textContent='■ Stop';
+ $('listen').textContent='Stop';playingGenre=doc.genre;let id=++generation;running=true;$('play').textContent='■ Stop';
  try{
  await unlock();if(id!==generation)return;
  bus=audio.createGain();let comp=audio.createDynamicsCompressor();comp.threshold.value=-13;comp.ratio.value=5;master(bus,comp,audio.destination);

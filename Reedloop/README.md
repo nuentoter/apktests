@@ -1,4 +1,4 @@
-# Reedloop Vibe 2.6
+# Reedloop Vibe 2.7
 
 An offline musical sketchbook. Open assets/index.html in a modern browser or use the Android app. The Vibe package installs alongside original Reedloop. Its Vibe2 JSON drawings are separate from classic sequencer projects.
 
@@ -10,7 +10,7 @@ The most recent drawing is stored locally. Use the three-dot menu to export and 
 Use JDK 17, zip, Android SDK platform 35 and build tools 35.0.0. Set ANDROID_HOME and run bash build.sh. The script creates a local development certificate if absent. Use independent release signing for distribution. To run UI and audio tests install Python Playwright and its Chromium browser and run python test.py. CHROME optionally points to an existing Chromium executable.
 
 ## Audio
-Original procedural Web Audio synthesis and patterns. Four one-shot drum sounds generated with Sound for Reedloop 1.2 are embedded as mono 32 kHz PCM. Hi-hats use synthesized noise. Code under MIT, see LICENSE.
+Original procedural Web Audio synthesis and patterns. Drums and strings include generated samples at 32 kHz. The other instruments use procedural synthesis. Code under MIT, see LICENSE.
 
 ## Genres in 2.1
 
@@ -49,3 +49,9 @@ Auto uses a wide section in Synthwave, slow swells in Psytrance, orchestral stab
 Select the brown Organ marker. Its menu sets one voice for the whole sketch. Auto follows the genre. Changing voices while stopped auditions a note. Original restores the 2.5 organ and rhythm. Older drawings open in Auto unless you select Original. This setting survives export and is undoable.
 
 Synthwave layers three oscillators through two cascaded low-pass filters. Psytrance adds a resonant pulsing sweep. Jungle and Trip Hop use contrasting tonewheel registrations, key percussion and different rotary speeds. IDM uses frequency modulation. Classic layers principal, flute and pedal tones through a synthesized stereo hall. These are original Web Audio approximations. No branded hardware or sampled instrument libraries are required for the organ voices.
+
+## Quiet radio in 2.7
+
+Tap Mix for eleven saved faders. Use Play inside the mixer to audition your drawing. Zero mutes a channel, 100 is unity and 120 gives extra headroom on the fader. Drums controls the black kit except bass drum. Kick controls the bass drum whether it comes from a black or gray stroke. Sparser fills and softer strikes is enabled by default. Disable it for the previous rhythmic density. Reset mix restores the quieter defaults without changing the art. Older drawings load with these defaults too.
+
+Flute and reed include filtered air and pitch movement. Glass and bell have separate decaying partials. Buzz has a detuned body, bass has low harmonics and keys use pitch-dependent FM and a hammer transient. Each channel has its own filter and compression settings with shared stereo room reflections. The bass ducks briefly when a kick sounds. Each genre has its own master EQ, compression and output trim before a soft limiter. The music remains generated locally. The processing and sounds differ from earlier versions even with matching settings.
