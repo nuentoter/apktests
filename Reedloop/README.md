@@ -1,4 +1,4 @@
-# Reedloop Vibe 3.1
+# Reedloop Vibe 3.1.1
 
 An offline musical sketchbook. Open assets/index.html in a modern browser or use the Android app. The Vibe package installs alongside original Reedloop. Its Vibe2 JSON drawings are separate from classic sequencer projects.
 
@@ -75,3 +75,11 @@ Run test_stream.py with Playwright and CHROME set to a Chromium executable. Set 
 Infinite Radio plays the same musical decisions for two four-bar loops, then changes interpretation at loops 3, 5, 7 and onward. Key and tempo stay fixed. Natural sample alternation and effect tails can still differ between repeats. Sparse single-instrument sketches can sound similar across remixes.
 
 For a second drawing, enable Infinite radio, expand Second drawing, and pin the current artwork. Return to the editor and open another drawing or start a new one. Enable Radio again if the loaded project has it turned off. In clean view and OBS the current drawing plays for four loops, followed by four loops of the pin. Both use the current project’s sound settings and share a continuous audio clock. Returning to the editor restores the current artwork. Clear pin removes the locally stored copy. Ordinary JSON saves contain only the current drawing. OBS snapshots include both, subject to the combined 512 KiB project limit.
+
+## Radio recovery in 3.1.1
+
+Radio checks the master signal locally. If four or more expected unmuted events span over 1.45 seconds of silence, it rebuilds the output graph without resetting the loop counter. Automatic rebuilds are at least ten seconds apart. The check does not use the microphone. It cannot hear system volume, Bluetooth routing or speakers.
+
+If the artwork moves but sound drops out, tap the artwork to exit clean view and open Radio. The panel shows the loop number, signal activity, automatic restarts and skipped columns. Restart audio opens a fresh audio context and replays the current loop. A scheduling error skips the affected column so the next one can still play.
+
+Use CHROME with test_radio.py for a real-time six-genre check and test_repair.py for forced output failures and mute handling. A real Android WebView test is still needed.
