@@ -1,4 +1,4 @@
-# Reedloop Vibe 3.4
+# Reedloop Vibe 3.5
 
 An offline musical sketchbook. Open assets/index.html in a modern browser or use the Android app. The Vibe package installs alongside original Reedloop. Its Vibe2 JSON drawings are separate from classic sequencer projects.
 
@@ -111,3 +111,9 @@ Run test_balance.py with CHROME set to Chromium to compare identical seeded arra
 ## Creator tools in 3.4
 
 Radio → Synth only switches the preview and export to modeled drums and strings. Standard remains the default. See CREATOR.md for the inventory method and export workflow. CREATOR-LICENSE-DRAFT.md is a proposal only. Run python audit_samples.py to check all 79 bundled PCM entries, and test_creator.py with CHROME set to Chromium to check sample removal and playback.
+
+## Instrument sound in 3.5
+
+The drum grid and density thresholds stay the same. Hi-hats have alternating accents, ghost hits use darker filters and the kick has gentler sub reinforcement. Synth only builds drumhead and cymbal resonances in memory at startup. Modeled string tones use frequency-dependent body resonances, a filtered noise component and separate harmonic decay for plucked notes. Bowed parts swell over the phrase and release into the next note. Keys, bells and winds have short note tails. Bass stays tightly gated.
+
+The 79 embedded PCM assets are unchanged. The update applies to both standard and synth-only playback where appropriate. All features remain unlocked during testing. Run test_timbre.py with CHROME set to Chromium. Optionally set SOURCE to an older editor path and DEMO_PREFIX to a file prefix to capture the same 13-second stereo Trip Hop example from each sound bank as signed 16-bit PCM at 32 kHz.
