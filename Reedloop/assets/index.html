@@ -63,7 +63,7 @@ dialog p{line-height:1.5}#toast{position:absolute;bottom:12px;left:50%;transform
 #faders output{text-align:right;font-variant-numeric:tabular-nums}
 #mixer{max-height:93vh;overflow:auto}#mixer p{font-size:13px;margin:8px 0}
 #mixer header{position:sticky;top:-20px;background:#fffdf7;z-index:2;padding:5px 0}
-#mixer label.row{font-size:14px;margin:9px 0}#calm{width:20px;height:20px;accent-color:#6045c8}
+#balance{font-size:14px;max-width:56%}#mixState{font-weight:700;color:#5935bc}#mixer label.row{font-size:14px;margin:9px 0}#calm{width:20px;height:20px;accent-color:#6045c8}
 #mixer .row button{flex:1}#listen{background:#29273f;color:white}
 @media(max-width:390px){header small{display:none}header{gap:5px}#new,#menu,#mixBtn{padding:0 8px}}
 #radioBtn{background:#e2daff;color:#492899;padding:0 9px;font-size:13px}
@@ -111,7 +111,9 @@ dialog p{line-height:1.5}#toast{position:absolute;bottom:12px;left:50%;transform
 <button id=showStage>Play clean view</button><button id=saveScene>Export OBS source · HTML</button>
 <p>Tap the artwork to leave clean view. Export saves a standalone snapshot with sound. In OBS, add a Browser Source, choose Local file and select the HTML. Use Interact to start audio if prompted. Export again after edits.</p></dialog>
 <dialog id=mixer><header><h1>Quiet radio</h1><button class=push id=mixDone>Done</button></header>
-<p>Adjust each color as the picture plays. Kick controls all bass drum hits, including those in black grooves.</p>
+<label class=row>Auto mix<select id=balance class=push><option>Manual</option><option>Balanced</option><option>Voice space</option></select></label>
+<p id=mixInfo></p><p id=mixState></p>
+<p>Kick includes bass drums in black grooves.</p>
 <label class=row><input type=checkbox id=smooth> Smooth playback · lighter effects</label>
 <div id=faders></div><label class=row><input type=checkbox id=calm>Sparser fills and softer strikes</label>
 <div class=row><button id=listen>Play</button><button id=resetMix>Reset mix</button></div></dialog>
@@ -387,7 +389,7 @@ function audioHint(){
 function packageScene(){
  // Allow only numeric drawing data and editor settings in the exported source.
  let data={};
- for(let key of ['format','seed','feel','genre','calm','levels','organ','evolve','fx','radio','scene','background'])data[key]=doc[key];
+ for(let key of ['format','seed','feel','genre','calm','balance','levels','organ','evolve','fx','radio','scene','background'])data[key]=doc[key];
  data.lines=doc.lines.map(({c,w,p,style})=>({c,w,p,style}));
  if(pairReady)data.pin=pin;
  const packed=btoa(JSON.stringify(data));
@@ -573,7 +575,7 @@ function arrange(c,k,y,t,b,start){
  let prev=score[k-1]?.[c],fresh=!prev;
  if(role==='Rolling'&&j%4===0&&score[k+1]?.[c])return false;
  if(!on&&!fresh&&!(start&&['Lead','Arpeggio','Glitch'].includes(role)))return false;
- let count=score[k].filter(Boolean).length;
+ let count=activeCount(k);
  let volume=(.94+.1*random(c,k))*Math.sqrt(3/Math.max(3,count));
  if(c===4)volume=doc.genre===1?[.75,.77,1,.92][j%4]:.96;
  if(phase===2&&count>1&&[1,2,3,5].includes(c))volume*=.44;
@@ -629,6 +631,7 @@ function parse(s){
  if(s.length>524288)throw Error();
  let d=JSON.parse(s);
  if(d.radio!==undefined&&typeof d.radio!=='boolean'||d.scene!==undefined&&![0,1,2,3].includes(d.scene)||d.background!==undefined&&![0,1,2].includes(d.background))throw Error();
+ if(d.balance!==undefined&&![0,1,2].includes(d.balance))throw Error();
  if(d.calm!==undefined&&typeof d.calm!=='boolean')throw Error();
  if(d.levels!==undefined&&(!Array.isArray(d.levels)||d.levels.length!==11||!d.levels.every(x=>Number.isInteger(x)&&x>=0&&x<=120)))throw Error();
  if(d.organ!==undefined&&(!Number.isInteger(d.organ)||d.organ<0||d.organ>7))throw Error();if(d.evolve!==undefined&&typeof d.evolve!=='boolean')throw Error();if(d.fx!==undefined&&(!Array.isArray(d.fx)||d.fx.length!==5||!d.fx.every(x=>Number.isInteger(x)&&x>=0&&x<=100)))throw Error();if(d.genre===undefined)d.genre=5;if(!Number.isInteger(d.genre)||d.genre<0||d.genre>5)throw Error();
@@ -672,10 +675,10 @@ function commit(d){
 function restoreProject(str){try{let d=parse(str);halt();commit(d)}catch{say('Choose a Reedloop Vibe project')}}
 $('undo').onclick=()=>{if(past.length){future.push(doc);doc=past.pop();update()}};
 $('redo').onclick=()=>{if(future.length){past.push(doc);doc=future.pop();update()}};
-$('new').onclick=()=>{halt();choose(ink);commit({...blank(),genre:doc.genre,feel:doc.feel,fx:doc.fx,evolve:doc.evolve,organ:doc.organ,levels:doc.levels,calm:doc.calm,radio:doc.radio,scene:doc.scene,background:doc.background})};
+$('new').onclick=()=>{halt();choose(ink);commit({...blank(),genre:doc.genre,feel:doc.feel,fx:doc.fx,evolve:doc.evolve,organ:doc.organ,levels:doc.levels,calm:doc.calm,balance:doc.balance,radio:doc.radio,scene:doc.scene,background:doc.background})};
 $('guide').onclick=$('menu').onclick=()=>$('help').showModal();
 $('close').onclick=()=>$('help').close();
-$('demo').onclick=()=>{$('help').close();halt();commit({...example(),genre:doc.genre,fx:doc.fx,evolve:doc.evolve,organ:doc.organ,levels:doc.levels,calm:doc.calm,radio:doc.radio,scene:doc.scene,background:doc.background})};
+$('demo').onclick=()=>{$('help').close();halt();commit({...example(),genre:doc.genre,fx:doc.fx,evolve:doc.evolve,organ:doc.organ,levels:doc.levels,calm:doc.calm,balance:doc.balance,radio:doc.radio,scene:doc.scene,background:doc.background})};
 $('save').onclick=()=>{
  let s=JSON.stringify(doc);if(window.Device)return Device.save(s);
  let a=document.createElement('a');a.download='Reedloop-Vibe.json';a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
@@ -932,7 +935,78 @@ const defaultLevels=[86,80,71,65,74,66,86,80,42,46,84];
 const mixGraphs=new WeakMap(),roomBuffers=new WeakMap();
 const valueFor=i=>(doc.levels||defaultLevels)[i];
 const channels=[8,9,4,0,1,2,3,5,6,7,10];
+// Plan a beat ahead from the ink. No microphone, audio polling or extra filters.
+
+const cuts=[190,148,205,98,29,240,90,72,58,33,68];
+const presence=[-1.7,1,-2.6,-3.1,1.5,-3,1.2,-1.4,-3,-1.5,-1.3];
+const profile=()=>doc.balance??1;
+function activeCount(k){
+ if(!profile())return score[k].filter(Boolean).length;
+ let n=0;
+ score[k].forEach((v,i)=>{if(v&&valueFor(i)>0)n++});
+ return Math.max(1,n)
+}
+function mixPlan(k){
+ let mode=profile(),weights=Array(11).fill(0);
+ // Keep the gray pulse consistent when black ink contains kick hits.
+ for(let j=k;j<Math.min(64,k+4);j++){
+  score[j].forEach((v,c)=>{
+   if(!v)return;
+   weights[c]=Math.min(1.25,valueFor(c)/defaultLevels[c]);
+   if(c===8&&!score[j][9]&&drumEvents(j,mid(v),!score[j-1]?.[8]).includes('k'))
+    weights[9]=Math.min(1.25,valueFor(9)/defaultLevels[9])
+  })
+ }
+ let mass=weights.reduce((a,w)=>a+w,0);
+ let busy=clamp((mass-2)/7),low=clamp(weights[4]+.55*weights[9]);
+ let melody=clamp(weights[0]+weights[1]+weights[2]+weights[3]+weights[5]);
+ let beds=clamp((weights[6]+weights[7]+weights[10])*.5);
+ let voice=mode===2;
+ let trim=mode&&mass?(.95*clamp(mass)*clamp((3-mass)/1.5)-2.6*busy)-(voice?2.5:0):0;
+ return {mode,mass,trim,settings:names.map((_,i)=>{
+  let db=0,hz=cuts[i],eq=presence[i];
+  if(mode&&mass){
+   db=trim;
+   if([6,7,10].includes(i)){
+    // Clear the low midrange for the bass and leave room for the lead.
+    hz+=low*[0,0,0,0,0,0,58,43,0,0,64][i];
+    eq-=1.9*low+1.2*beds;
+    db-=melody*(.8+busy)+(voice?1.4:0)
+   }else if(i===4){
+    eq-=1.35*weights[9]
+   }else if(i===9||i===8){
+    db=Math.min(0,trim)-(i===8?busy*.85:0)
+   }else{
+    db-=voice?2.6:0;
+    eq-=(voice?2.2:0)+busy*.45
+   }
+  }
+  return {gain:10**(db/20),hz,eq}
+ })}
+}
+function balanceBeat(k,t){
+ const graph=mixGraphs.get(bus);
+ if(!graph)return;
+ const plan=mixPlan(k-k%4);
+ graph.lines.forEach((line,i)=>{
+  const target=plan.settings[i];
+  const tau=15/tempo();
+  line.balance.gain.setTargetAtTime(target.gain,t,tau);
+  line.highpass.frequency.setTargetAtTime(target.hz,t,tau);
+  line.tone.gain.setTargetAtTime(target.eq,t,tau)
+ });
+ if(running&&$('mixer').open){
+  $('mixState').textContent=!plan.mode?'Manual levels':!plan.mass?'Rest':
+   (plan.trim>0?'+':'')+plan.trim.toFixed(1)+' dB · beat adjustment'
+ }
+}
+$('balance').onchange=e=>commit({...doc,balance:e.target.selectedIndex});
+
 function showMix(){
+ $('balance').selectedIndex=profile();
+ $('mixInfo').textContent=['Use the original mix and your faders.','Gently adjusts levels and clears space for bass and melody.','Softens the midrange for speech. No microphone needed.'][profile()];
+ $('mixState').textContent='';
+
  channels.forEach(i=>{
   $('fader'+i).value=valueFor(i);
   $('read'+i).textContent=valueFor(i)||'Off';
@@ -958,7 +1032,7 @@ for(const i of channels){
 }
 $('mixBtn').onclick=()=>{showMix();$('mixer').showModal()};
 $('mixDone').onclick=()=>$('mixer').close();
-$('resetMix').onclick=()=>commit({...doc,levels:defaultLevels.slice(),calm:true});
+$('resetMix').onclick=()=>commit({...doc,levels:defaultLevels.slice(),calm:true,balance:1});
 $('calm').onchange=e=>commit({...doc,calm:e.target.checked});
 $('listen').onclick=()=>$('play').click();
 function shelf(type,hz,db){
@@ -994,26 +1068,26 @@ function strip(i){
  let graph=mixGraphs.get(bus);
  let fx=band()?rack():null;
  if(!graph||graph.fx!==fx||graph.genre!==doc.genre||graph.organ!==organId()){
-  graph={genre:doc.genre,organ:organId(),fx,room:space(bus),lines:[]};mixGraphs.set(bus,graph)
+  graph={genre:doc.genre,organ:organId(),fx,room:space(bus),lines:[],count:0};mixGraphs.set(bus,graph)
  }
  if(graph.lines[i])return graph.lines[i].input;
  let input=gain(1),trim=gain(valueFor(i)/100),duck=gain(1);
- let highpass=filter([190,148,205,98,29,240,90,72,58,33,68][i],'highpass');
+ let highpass=filter(cuts[i],'highpass');
  highpass.Q.value=-3;
- let tone=shelf('peaking',[2900,1400,3800,2650,176,4650,470,355,3300,92,245][i],[-1.7,1,-2.6,-3.1,1.5,-3,1.2,-1.4,-3,-1.5,-1.3][i]);
+ let tone=shelf('peaking',[2900,1400,3800,2650,176,4650,470,355,3300,92,245][i],presence[i]);
  input.connect(highpass).connect(tone);
  let edge=shelf('highshelf',i===8?3700:5600,i===8?-5:i===9?-4:-1.25);
  tone.connect(edge);
  let comp=smoothComp(i===8||i===9?-19:-16,i>=8?2.35:1.65,i===9?.011:.018,i===4?.1:.17);
  edge.connect(comp).connect(trim).connect(duck);
  let dest=fx&&i<9?fx.inputs[i]:bus;
- let part=gain(radioLevel(i));duck.connect(part);
+ let part=gain(radioLevel(i)),balance=gain(1);duck.connect(balance).connect(part);
  if(!fx&&i<7)part.connect(pan([-.17,.21,-.27,.09,0,.31,-.14][i])).connect(dest);
  else part.connect(dest);
  if(i!==4&&i!==9)part.connect(gain([.39,.3,.43,.16,0,.41,.31,.14,.1,0,.35][i])).connect(graph.room);
  if(fx&&i===10)part.connect(gain(i===7?.32:.22)).connect(fx.stringSend);
  if(i===7&&organId()===5)part.connect(cathedral(bus));
- graph.lines[i]={input,trim,duck,part};
+ graph.count++;graph.lines[i]={input,trim,duck,part,balance,highpass,tone};
  return input
 }
 // Key the bass envelope from actual scheduled kicks, including the gray lane.
@@ -1256,7 +1330,7 @@ function sectionPart(s,k,t){
   end++
  }
  let duration=0;for(let i=k;i<end;i++)duration+=tickLength(i);
- const count=Math.min(smooth?5:Infinity,stringColumns[k].length),dense=score[k].filter(Boolean).length;
+ const count=Math.min(smooth?5:Infinity,stringColumns[k].length),dense=activeCount(k);
  let level=.29*Math.min(1,Math.sqrt(3/Math.max(1,dense)))/Math.sqrt(count);
  if(phase===2)level*=.82;
  playStrings(k,1-mid(s)/1000,t,duration,mode,level,prev?before:null,count>1);
@@ -1431,7 +1505,7 @@ function organPart(k,y,t,preview=false){
   let extra=rest.filter(n=>n>lead&&n<=lead+12);
   pitches.push(...extra.slice(0,id===0?1:2))
  }
- let parts=preview?1:score[k].filter(Boolean).length;
+ let parts=preview?1:activeCount(k);
  let strength=(preview?.75:Math.min(1,Math.sqrt(3/parts)))/Math.sqrt(pitches.length);
  pitches.forEach((m,i)=>keyVoice(id,m,t+i*.004,len,h,strength,i));
  return true
@@ -1454,7 +1528,9 @@ async function preview(c,x,y){
 }
 function schedule(k,t,b){
  clockSlot=k;grayOwns=!!score[k][9];
+ const before=mixGraphs.get(bus)?.count||0;
  try{playColumn(k,t,b)}finally{grayOwns=false}
+ if(k%4===0||before!==(mixGraphs.get(bus)?.count||0))balanceBeat(k,t)
 }
 function playColumn(k,t,b){
  let dots=[];
@@ -1596,7 +1672,7 @@ function halt(){
  if(ink===8)$('role').textContent='↓ Sparse · Busy ↑';
  $('listen').textContent='Play';generation++;running=false;clearInterval(timer);cancelAnimationFrame(frame);marks=[];
  fx.clearRect(0,0,ov.width,ov.height);$('play').textContent='▷ Play';
- releaseOutput();$('repair').hidden=true;$('health').textContent='';$('resume').hidden=true
+ releaseOutput();$('mixState').textContent='';$('repair').hidden=true;$('health').textContent='';$('resume').hidden=true
 }
 function master(input,comp,dest){
  // Preset headroom, tonal balance and gentle glue compression.

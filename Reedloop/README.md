@@ -1,4 +1,4 @@
-# Reedloop Vibe 3.2
+# Reedloop Vibe 3.3
 
 An offline musical sketchbook. Open assets/index.html in a modern browser or use the Android app. The Vibe package installs alongside original Reedloop. Its Vibe2 JSON drawings are separate from classic sequencer projects.
 
@@ -99,3 +99,11 @@ Open Radio, enable Infinite radio and Play with screen off, then tap Play. This 
 The Android media playback service supplies an extra timing callback while hidden. It holds a partial wake lock during playback and releases it on pause or shutdown. No Internet or microphone permission is declared. Background playback costs battery. The engine still depends on the editor WebView. A killed or frozen renderer can end playback. The service stops if a hidden timing call goes unanswered for 15 seconds.
 
 Run test_background.py with Playwright and CHROME set to Chromium. It simulates the Android bridge and checks the fallback clock with the browser timer disabled. On hardware also check the lock screen for at least six loops, pause and resume in system controls, disconnect headphones, return to the editor and stop playback. Confirm the media notification closes.
+
+## Adaptive mixing in 3.3
+
+Mix → Auto mix controls how the arrangement responds to the drawing. Balanced is the default, including for older projects without a mix setting. Choose Manual for the 3.2 mix. Voice space lowers the music and softens the midrange for speech. It does not access a microphone or follow the volume of a real voice.
+
+Each beat, the engine estimates density from the ink and fader settings and ramps level and filter changes over time. It makes small lifts for sparse passages, trims dense beats and reduces low frequencies in keys, organ and strings when bass and kick overlap. The live dB number shows the planned beat adjustment before channel-specific offsets. It is not a loudness meter. Mutes and faders remain under your control. The selected mode is saved with the sketch and OBS snapshot. Voice space and Just chatting can be combined, which can sound especially quiet.
+
+Run test_balance.py with CHROME set to Chromium to compare identical seeded arrangements in all three modes. MIX_DEMO can be set to a filename prefix to write the three stereo 32 kHz signed 16-bit renders.
