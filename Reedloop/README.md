@@ -1,4 +1,4 @@
-# Reedloop Vibe 3.6
+# Reedloop Vibe 3.7
 
 An offline musical sketchbook. Open assets/index.html in a modern browser or use the Android app. The Vibe package installs alongside original Reedloop. Its Vibe2 JSON drawings are separate from classic sequencer projects.
 
@@ -127,3 +127,11 @@ Dip (D) drops playback to 25% amplitude, approximately −12 dB. Restore brings 
 Keyboard shortcuts work in the Radio panel and focused clean view while Infinite radio is enabled. In OBS, focus the source with Interact. Changes made inside a standalone scene last until reload. Export again from the editor to change the starting mix.
 
 Run test_live.py with CHROME set to Chromium to check timing, mixer continuity, live attenuation, recovery behavior, layout and exported scene keys. Set DEMO to an HTML path to save a synth-only Deep focus example. All features remain unlocked for testing. No billing code or trial timer is enabled.
+
+## 3.7 • Musical memory
+
+Open Radio and enable Radio playback. Musical memory starts on and can be turned off independently. Draw two long, overlapping lead colors such as Flute and Reed. Add a low black stroke for a relaxed groove. Listen for a short theme, an answer, a quieter section and a variation, each lasting two loops. On loop nine the theme returns with a different player when the drawing allows. Paired artworks track their own cycles. Sparse drawings can leave out a theme or handoff. No new notes are placed outside your drawing.
+
+The switch travels with saved projects and OBS exports. This version also fixes stroke height handling for organ movement and the drum density label.
+
+Run python test_memory.py with Playwright and Chromium to check 18 loops per genre. Set CHROME to override the Chromium executable. Run python demo_memory.py with ffmpeg installed to export a Trip Hop OBS scene and a 30-second comparison of the first two bars of loops 1, 3, 5, 7 and 9. Set DEMO_DIR to an existing output folder if desired.

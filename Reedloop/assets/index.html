@@ -139,6 +139,7 @@ dialog p{line-height:1.5}#toast{position:absolute;bottom:12px;left:50%;transform
 #station #health{font-size:11px;margin:6px 0}
 #station #repair{font-size:13px;min-height:33px}
 @media(max-width:345px){#station #scenes button{font-size:12px;padding:5px;gap:4px}}
+#station #movement{font-size:12px;color:#5935bc;margin:0 0 10px}
 </style>
 <main>
 <header><svg style="width:39px;height:38px" viewBox="0 0 40 40"><path stroke="#6744db" stroke-width="6" d="M4 24 Q17 -12 16 20 T36 15"/><path stroke="#f05c42" stroke-width="6" d="M5 32L33 8"/></svg><h1>Reedloop</h1><small>VIBE</small><button id=mixBtn class=push>Mix</button><button id=new>＋ New</button><button id=menu aria-label="Project and help">•••</button></header>
@@ -160,6 +161,8 @@ dialog p{line-height:1.5}#toast{position:absolute;bottom:12px;left:50%;transform
 <div class=caption>Stream mix</div>
 <div id=scenes role=group aria-label="Stream mix"></div>
 <p id=sceneInfo aria-live=polite></p>
+<div id=memoryRow><label>Musical memory<input id=memory type=checkbox></label>
+<p id=movement></p></div>
 </div>
 <button id=showStage>Play clean view</button>
 <div id=screenOption hidden><label>Play with screen off<input id=screenOff type=checkbox></label>
@@ -178,7 +181,7 @@ dialog p{line-height:1.5}#toast{position:absolute;bottom:12px;left:50%;transform
 <details><summary>Live controls</summary>
 <p>Dip lowers playback by 12 dB. Mute silences it. Both keep the music moving and reset when playback stops. Exports start at normal volume.</p>
 <p>In this panel or a focused clean view, use 1–6 for mixes, D for Dip and M for Mute. In OBS, use Interact. Shortcuts work while Radio is enabled.</p>
-<p>Each arrangement plays twice. Radio takes over from Evolve while enabled.</p></details>
+<p>Musical memory follows a long flute, reed, glass, buzz or bell stroke. It brings the tune back after variations and thins crowded passages. Switch it off for the 3.6 arrangement. Each arrangement plays twice. Radio takes over from Evolve while enabled.</p></details>
 <button id=saveScene>Export OBS source · HTML</button>
 <p>Tap the artwork to leave clean view. Export saves a standalone snapshot with sound. In OBS, add a Browser Source, choose Local file and select the HTML. Use Interact to start audio if prompted. Export again after edits.</p><p id=health aria-live=off></p><button id=repair hidden>Restart audio</button></dialog>
 <dialog id=mixer><header><h1>Quiet radio</h1><button class=push id=mixDone>Done</button></header>
@@ -336,6 +339,127 @@ function switchDrawing(usePin){
  paint();
  if(clean&&art.animate)art.animate([{opacity:.15},{opacity:1}],{duration:650})
 }
+// Rebuild a short musical idea from the current drawing. Nothing is learned across files.
+const melodyOrder=[[3,2,0,1,5],[3,0,2,1,5],[0,5,2,1,3],[2,1,0,5,3],[0,1,2,5,3],[0,1,2,3,5]];
+const motifSteps=[[0,3,6,11],[1,4,7,10],[0,3,8,11],[0,5,7,12],[0,3,8,10],[0,4,7,11]];
+let memoryCache=null;
+function remember(){
+ if(memoryCache?.paper===score&&memoryCache.genre===doc.genre&&memoryCache.seed===doc.seed)return memoryCache;
+ const order=melodyOrder[doc.genre].filter(c=>valueFor(c)>0);
+ let best=0,theme=null;
+ for(const c of order)for(let bar=0;bar<4;bar++){
+  const cells=[];
+  for(let j=0;j<16;j++)if(score[bar*16+j][c])cells.push(j);
+  if(cells.length<3)continue;
+  const hit=[];
+  for(let target of motifSteps[doc.genre]){
+   const near=cells.filter(j=>Math.abs(j-target)<=2&&(!hit.length||j>=hit[hit.length-1]+2));
+   if(near.length)hit.push(near.reduce((a,b)=>Math.abs(a-target)<=Math.abs(b-target)?a:b))
+  }
+  if(hit.length<3)continue;
+  const rank=hit.length*20+cells.length-order.indexOf(c)*2;
+  if(rank<=best)continue;
+  best=rank;
+  const shape=hit.map(j=>Math.round((1000-mid(score[bar*16+j][c]))/200));
+  if(new Set(shape).size===1)shape[1]+=shape[0]===5?-1:shape[0]===0?1:random(c,14)<.5?-1:1;
+  theme={bar,c,hit,shape}
+ }
+ memoryCache={paper:score,genre:doc.genre,seed:doc.seed,theme,order};
+ return memoryCache
+}
+function usesMemory(){return doc.radio&&doc.memory!==false}
+function arrangement(){
+ if(!usesMemory())return null;
+ const cache=remember();
+ if(cache.pass===pass&&cache.paired===(clean&&pairReady))return cache.plan;
+ // With two drawings each artwork has its own cycle, returning after both have played.
+ const paired=clean&&pairReady;
+ const turn=paired?Math.floor(pass/4)*2+pass%2:pass;
+ const {theme,order}=cache;
+ const stage=turn%4,cycle=Math.floor(turn/4);
+ const plan={stage,turn,melody:Array(64),focus:Array(4),order};
+ if(theme){
+  const {bar,c,hit,shape}=theme;
+  const carriers=b=>order.filter(i=>hit.every(j=>score[b*16+j][i]));
+  let choices=carriers(bar);
+  const lead=choices[cycle%choices.length]??c;
+  function place(b,player,shape){
+   hit.forEach((j,i)=>{
+    const k=b*16+j;
+    if(score[k][player])plan.melody[k]={c:player,degree:shape[i],length:Math.min(4,(hit[i+1]??16)-j)}
+   });
+   plan.focus[b]=player
+  }
+  if(stage===0||stage===1){
+   place(bar,lead,stage===0?shape:shape.map((d,i)=>i===shape.length-1?d+1:d));
+   if(stage===1&&bar<3){
+    choices=carriers(bar+1);
+    const answer=choices.find(i=>i!==lead)??choices[0];
+    if(answer!==undefined)place(bar+1,answer,shape.slice().reverse())
+   }
+  }
+  if(stage===3)place(bar,c,shape.map((d,i)=>i===1?d+1:d))
+ }
+ cache.pass=pass;cache.paired=paired;cache.plan=plan;
+ return plan
+}
+function rememberedNote(k,c,degree){
+ const low=[64,55,60,55,36,69][c];
+ let tones=[];
+ if(band()){
+  const tri=chord(k);
+  for(let n=0;n<6;n++)tones.push(tri[n%3]+12*Math.floor(n/3))
+ }else{
+  const root=pick([48,50,53,55,57],99,44);
+  tones=[0,2,4,7,9,12].map(x=>root+x)
+ }
+ // Shift the whole phrase into the new player's register without changing its intervals.
+ const shift=12*Math.round((low-tones[0])/12);
+ return tones[clamp(degree,5)]+shift
+}
+function playIdea(note,k,t,b){
+ let span=1;
+ while(span<note.length&&score[k+span]?.[note.c])span++;
+ const volume=.84*Math.sqrt(3/Math.max(3,activeCount(k)));
+ tone(note.c,rememberedNote(k,note.c,note.degree),t,b,volume,span*.93)
+}
+function restingParts(plan,k){
+ const rest=new Set(),bar=k>>4;
+ const active=plan.order.filter(c=>score[k][c]);
+ if(active.length>1){
+  const first=(bar+plan.turn)%active.length;
+  const featured=plan.focus[bar];
+  const keep=plan.stage===2||k%16>=12||plan.melody[k]?1:2;
+  const priority=active.slice(first).concat(active.slice(0,first));
+  if(active.includes(featured)){priority.splice(priority.indexOf(featured),1);priority.unshift(featured)}
+  for(const c of priority.slice(keep)){
+   // Preserve a short dot even in a crowded bar.
+   if(score[k-1]?.[c]||score[k+1]?.[c])rest.add(c)
+  }
+ }
+ const backing=[6,7,10].filter(c=>score[k][c]&&valueFor(c)>0);
+ if(backing.length>=2&&active.length){
+  const n=plan.stage===2?1:2;
+  for(let j=n;j<backing.length;j++){
+   const c=backing[(bar+plan.turn+j)%backing.length];
+   if(score[k-1]?.[c]||score[k+1]?.[c])rest.add(c)
+  }
+ }
+ return rest
+}
+function memoryUI(){
+ $('memoryRow').hidden=!doc.radio;
+ $('memory').checked=doc.memory!==false;
+ const plan=arrangement();
+ $('movement').hidden=!plan;
+ if(!plan)return;
+ const theme=remember().theme;
+ const name=['Theme','Answer','Breathing room','Variation'][plan.stage];
+ const player=theme&&plan.focus[theme.bar];
+ $('movement').textContent=player!==undefined&&theme?name+' · '+names[player]+' · bar '+(theme.bar+1):theme?name+' · Fewer layers':'Listening for a longer melody stroke'
+}
+$('memory').onchange=e=>commit({...doc,memory:e.target.checked});
+
 function radioBoundary(t){
  radioStep(cycleStep);
  if(cycleStep%64===0){
@@ -421,7 +545,7 @@ function stationUI(){
  $('evolve').parentNode.title=doc.radio?'Radio controls variations while enabled':'';
 
 }
-$('radioBtn').onclick=()=>{stationUI();station.showModal();station.scrollTop=0};
+$('radioBtn').onclick=()=>{stationUI();memoryUI();station.showModal();station.scrollTop=0};
 $('done').onclick=()=>station.close();
 $('radio').onchange=e=>{commit({...doc,radio:e.target.checked});if(running){halt();start()}};
 // Transport changes are local to the session. Exported scenes start at their normal level.
@@ -536,7 +660,7 @@ function audioHint(){
 function packageScene(){
  // Allow only numeric drawing data and editor settings in the exported source.
  let data={};
- for(let key of ['format','seed','feel','genre','calm','synth','balance','levels','organ','evolve','fx','radio','scene','background'])data[key]=doc[key];
+ for(let key of ['format','seed','feel','genre','calm','memory','synth','balance','levels','organ','evolve','fx','radio','scene','background'])data[key]=doc[key];
  data.lines=doc.lines.map(({c,w,p,style})=>({c,w,p,style}));
  if(pairReady)data.pin=pin;
  const packed=btoa(JSON.stringify(data));
@@ -784,6 +908,7 @@ function parse(s){
  if(s.length>524288)throw Error();
  let d=JSON.parse(s);
  if(d.radio!==undefined&&typeof d.radio!=='boolean'||d.scene!==undefined&&![0,1,2,3,4,5].includes(d.scene)||d.background!==undefined&&![0,1,2].includes(d.background))throw Error();
+ if(d.memory!==undefined&&typeof d.memory!=='boolean')throw Error();
  if(d.synth!==undefined&&typeof d.synth!=='boolean')throw Error();
  if(d.balance!==undefined&&![0,1,2].includes(d.balance))throw Error();
  if(d.calm!==undefined&&typeof d.calm!=='boolean')throw Error();
@@ -829,10 +954,10 @@ function commit(d){
 function restoreProject(str){try{let d=parse(str);halt();commit(d)}catch{say('Choose a Reedloop Vibe project')}}
 $('undo').onclick=()=>{if(past.length){future.push(doc);doc=past.pop();update()}};
 $('redo').onclick=()=>{if(future.length){past.push(doc);doc=future.pop();update()}};
-$('new').onclick=()=>{halt();choose(ink);commit({...blank(),genre:doc.genre,feel:doc.feel,fx:doc.fx,evolve:doc.evolve,organ:doc.organ,levels:doc.levels,calm:doc.calm,synth:doc.synth,balance:doc.balance,radio:doc.radio,scene:doc.scene,background:doc.background})};
+$('new').onclick=()=>{halt();choose(ink);commit({...blank(),genre:doc.genre,feel:doc.feel,fx:doc.fx,evolve:doc.evolve,organ:doc.organ,levels:doc.levels,calm:doc.calm,memory:doc.memory,synth:doc.synth,balance:doc.balance,radio:doc.radio,scene:doc.scene,background:doc.background})};
 $('guide').onclick=$('menu').onclick=()=>$('help').showModal();
 $('close').onclick=()=>$('help').close();
-$('demo').onclick=()=>{$('help').close();halt();commit({...example(),genre:doc.genre,fx:doc.fx,evolve:doc.evolve,organ:doc.organ,levels:doc.levels,calm:doc.calm,synth:doc.synth,balance:doc.balance,radio:doc.radio,scene:doc.scene,background:doc.background})};
+$('demo').onclick=()=>{$('help').close();halt();commit({...example(),genre:doc.genre,fx:doc.fx,evolve:doc.evolve,organ:doc.organ,levels:doc.levels,calm:doc.calm,memory:doc.memory,synth:doc.synth,balance:doc.balance,radio:doc.radio,scene:doc.scene,background:doc.background})};
 $('save').onclick=()=>{
  let s=JSON.stringify(doc);if(window.Device)return Device.save(s);
  let a=document.createElement('a');a.download='Reedloop-Vibe.json';a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
@@ -869,10 +994,12 @@ function scan({c,p,style=0},id){
  }
 }
 function paint(){
+ memoryCache=null;
  ctx.clearRect(0,0,art.width,art.height);stringColumns=Array.from({length:64},()=>[]);score=Array.from({length:64},()=>[]);
  let lines=second?pin:drag?drag.lines:doc.lines;
  lines.forEach((l,id)=>{path(l);ctx.stroke();scan(l,id)})
- $('hint').hidden=!!lines.length
+ $('hint').hidden=!!lines.length;
+ if(station.open)memoryUI()
 }
 function resizePaper(){art.width=ov.width=art.clientWidth*Math.min(smooth?1.5:3,devicePixelRatio);art.height=ov.height=art.clientHeight*Math.min(smooth?1.5:3,devicePixelRatio);paint()}
 new ResizeObserver(resizePaper).observe(art);
@@ -1568,7 +1695,7 @@ function sectionNotes(k,h){
 }
 function stringMode(s){return s.mode||[1,1,3,2,1,1][doc.genre]}
 function stringAt(k,id){return stringColumns[k]?.find(x=>x.id===id)}
-function mid(s){return (s.lo+s.hi)/2}
+function mid(s){return Array.isArray(s)?(s[0]+s[1])/2:(s.lo+s.hi)/2}
 function leadNote(s,k){return sectionNotes(k,1-mid(s)/1000)[0]}
 function tickLength(k){return 15/tempo()*(1+(k%2?-1:1)*(band()?.swing||0))}
 function sectionPart(s,k,t){
@@ -1802,8 +1929,17 @@ function schedule(k,t,b){
  if(k%4===0||before!==(mixGraphs.get(bus)?.count||0))balanceBeat(k,t)
 }
 function playColumn(k,t,b){
+ const plan=arrangement(),rests=plan&&restingParts(plan,k);
  let dots=[];
  score[k].forEach(([lo,hi],c)=>{
+  if(rests?.has(c))return;
+  if(plan?.focus[k>>4]===c){
+   if(plan.melody[k]?.c===c){
+    playIdea(plan.melody[k],k,t,b);
+    dots.push([c,(lo+hi)/2]);return
+   }
+   if(score[k-1]?.[c]||score[k+1]?.[c])return
+  }
   let y=(lo+hi)/2,prev=score[k-1]?.[c],start=!prev||Math.abs(y-(prev[0]+prev[1])/2)>150;
   if(c===7&&organId()!==6){
    if(!organPart(k,y,t))return
@@ -1884,7 +2020,7 @@ function checkOutput(){
  }
  
  if(station.open&&now>=(m.lastUI||0)){
-  m.lastUI=now+.4;
+  m.lastUI=now+.4;memoryUI();
   $('health').textContent='Loop '+(1+Math.floor(cycleStep/64))+' · '+(sounding?'Audio active':'Quiet')+' · Restarts '+rebuilds+' · Skips '+skipped+' · Late '+lateBlocks
  }
 }
