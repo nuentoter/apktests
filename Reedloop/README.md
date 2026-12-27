@@ -1,4 +1,4 @@
-# Reedloop Vibe 3.1.1
+# Reedloop Vibe 3.1.2
 
 An offline musical sketchbook. Open assets/index.html in a modern browser or use the Android app. The Vibe package installs alongside original Reedloop. Its Vibe2 JSON drawings are separate from classic sequencer projects.
 
@@ -83,3 +83,11 @@ Radio checks the master signal locally. If four or more expected unmuted events 
 If the artwork moves but sound drops out, tap the artwork to exit clean view and open Radio. The panel shows the loop number, signal activity, automatic restarts and skipped columns. Restart audio opens a fresh audio context and replays the current loop. A scheduling error skips the affected column so the next one can still play.
 
 Use CHROME with test_radio.py for a real-time six-genre check and test_repair.py for forced output failures and mute handling. A real Android WebView test is still needed.
+
+## Smooth playback in 3.1.2
+
+Mix → Smooth playback defaults on in Android. This device preference shortens the room response, removes a parallel drum reverb, limits overlapping string strokes to five per column and reduces extra synth partials on busy beats. The display also draws less frequently. Turn it off for the full effects. OBS snapshots and browser sessions start with full effects by default.
+
+Radio schedules up to 440 ms ahead. A delay longer than the buffer can still be audible. The Late counter records clock adjustments. The master leaves more headroom and softens loud peaks. Overall playback is quieter.
+
+Run test_stability.py with CHROME set to Chromium to exercise a 265 ms scheduling stall and render eleven simultaneous colors at maximum fader levels across all six genres.

@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.nuentoter.reedloop.vibe" android:versionCode="15" android:versionName="3.1.1">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.nuentoter.reedloop.vibe" android:versionCode="16" android:versionName="3.1.2">
 <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
 <application android:allowBackup="false" android:label="Reedloop Vibe" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.NoActionBar" android:usesCleartextTraffic="false">
 <activity android:name="org.nuentoter.reedloop.Main" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
