@@ -7,7 +7,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
  errs=[];p.on('pageerror',lambda e:errs.append(str(e)[:120]))
  source=(Path(__file__).parent/'assets/index.html').resolve()
  p.goto(source.as_uri())
- print(errs);p.click('#radioBtn');p.check('#radio');p.select_option('#scene',index=2);p.select_option('#background',index=1)
+ print(errs);p.click('#radioBtn');p.check('#radio');p.click('#scene2');p.select_option('#background',index=1)
  p.screenshot(path='/tmp/stream.png')
  # Compare actual note, rhythm and mix decisions across 32 pairs per genre.
  assert p.evaluate('''()=>{

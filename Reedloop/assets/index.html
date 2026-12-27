@@ -110,6 +110,35 @@ dialog p{line-height:1.5}#toast{position:absolute;bottom:12px;left:50%;transform
 .stage.night #art{filter:brightness(1.3)}
 @media(max-width:550px){#style{gap:4px}#style button,#style select{font-size:12px;padding:0 6px}#tempo{font-size:10px}}
 @media(max-width:370px){#tempo{display:none}}
+#station{padding:0 16px 16px;width:min(94%,430px);scrollbar-width:thin}
+#station header{background:#fffdf7;position:sticky;top:0;z-index:3;padding:12px 0 9px}
+#station header h1{letter-spacing:-.9px}
+#station #done{background:#edeae4;font-size:14px}
+#deck{background:#242239;color:#fffdf7;border-radius:20px;padding:13px 14px 14px}
+#deck label{margin:0;font-size:17px;font-weight:720}
+#deck #radio{appearance:none;background:#57546b;border-radius:16px;width:46px;height:26px;margin:0;cursor:pointer}
+#deck #radio:checked{background:#9ee4cf}
+#radio:before{display:block;content:"";width:20px;height:20px;margin:3px;border-radius:50%;background:white}
+#radio:checked:before{transform:translateX(20px);background:#242239}
+#deck #status{font-size:12px;color:#d8d2f5;margin:5px 0 0;font-weight:500}
+#transport{display:flex;gap:6px}
+#deck #transport button{border-radius:11px;background:#403d56;color:white;min-width:0;padding:0 3px;font-size:13px}
+#deck #transport #audition{background:#fffdf7;color:#242239}
+#deck #transport button[aria-pressed=true]{color:#242239;background:#ffd185}
+.caption{font-size:11px;text-transform:uppercase;font-weight:800;letter-spacing:1.5px;margin:16px 0 8px;color:#645880}
+#scenes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#station #scenes button{padding:7px 9px;min-width:0;min-height:46px;gap:7px;justify-content:flex-start;font-size:13px;border-radius:13px;background:#eeebe4;margin:0;text-align:left}
+#scenes span{border-radius:7px;font-size:11px;background:#fff9;width:21px;padding:4px 0;text-align:center;flex:none}
+#station #scenes [aria-pressed=true]{background:#5837b6;color:white}
+#scenes [aria-pressed=true] span{background:#ffffff30}
+#station #sceneInfo,#station #bankNote,#station #screenOption p{margin:7px 0;color:#615e71;font-size:12px}
+#station #showStage{margin:3px 0 9px}
+#station details{padding:11px 0;border-top:1px solid #e2ded6}
+#station summary{cursor:pointer;font-size:14px;font-weight:650}
+#station #saveScene{background:#26243c;color:white}
+#station #health{font-size:11px;margin:6px 0}
+#station #repair{font-size:13px;min-height:33px}
+@media(max-width:345px){#station #scenes button{font-size:12px;padding:5px;gap:4px}}
 </style>
 <main>
 <header><svg style="width:39px;height:38px" viewBox="0 0 40 40"><path stroke="#6744db" stroke-width="6" d="M4 24 Q17 -12 16 20 T36 15"/><path stroke="#f05c42" stroke-width="6" d="M5 32L33 8"/></svg><h1>Reedloop</h1><small>VIBE</small><button id=mixBtn class=push>Mix</button><button id=new>＋ New</button><button id=menu aria-label="Project and help">•••</button></header>
@@ -120,25 +149,38 @@ dialog p{line-height:1.5}#toast{position:absolute;bottom:12px;left:50%;transform
 <footer><button id=play>▷ Play</button><button id=remix><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path stroke-width="3" d="M8 8h.1M12 12h.1M16 16h.1"/></svg>Remix</button><select id=feel aria-label="Tempo"><option>Drift</option><option>Groove</option><option>Rush</option></select></footer>
 </main>
 <div hidden id=exitNotice>Tap the artwork to return</div><button hidden id=resume>Tap to start audio</button>
-<dialog id=station><header><h1>Radio</h1><button class=push id=done>Done</button></header>
+<dialog id=station>
+<header><h1>Radio</h1><button class=push id=done>Done</button></header>
+<div id=deck>
 <label>Infinite radio<input id=radio type=checkbox></label>
+<p id=status></p>
+<div id=transport><button id=audition>Play</button><button id=dip aria-pressed=false>Dip</button><button id=quiet aria-pressed=false>Mute</button></div>
+</div>
+<div id=scenePanel>
+<div class=caption>Stream mix</div>
+<div id=scenes role=group aria-label="Stream mix"></div>
+<p id=sceneInfo aria-live=polite></p>
+</div>
+<button id=showStage>Play clean view</button>
 <div id=screenOption hidden><label>Play with screen off<input id=screenOff type=checkbox></label>
 <p>Keep Radio playing when you lock your phone or switch apps. Use the media controls to pause or stop. Closing Reedloop from Recents ends playback.</p>
 <button id=continueRadio hidden>Resume Radio</button></div>
-<p id=status></p><p id=health aria-live=off></p><button id=repair hidden>Restart audio</button><p>Each version plays twice. Radio remixes the next eight bars in the same key and takes over from Evolve.</p>
-<label>Stream mix<select id=scene><option>Studio</option><option>Just chatting</option><option>Cozy gaming</option><option>BRB</option></select></label>
 <label>Backdrop<select id=background><option>Paper</option><option>Transparent</option><option>Midnight</option></select></label>
 <label>Synth only<input type=checkbox id=synth></label>
 <p id=bankNote></p>
-<details><summary>Creator guide · 3.4</summary>
+<details><summary>Creator guide</summary>
 <p>For a stream, enable Synth only and listen before exporting. The exported HTML contains your drawing and engine, including any active second drawing. Keep a copy with your project.</p>
 <p>Standard uses 72 drum variants and 7 string notes. Individual source records are incomplete. Synth only builds both instruments from equations and excludes those audio files from OBS.</p>
 <p>Use artwork and other material you have permission to share. The code carries the MIT notice. Shared sounds and patterns can recur across projects. No exclusive rights or claim-free guarantee. Check platform rules before monetizing or registering audio.</p></details>
 <details id=pair><summary>Second drawing · optional</summary>
 <p>Pin a drawing, then open or draw another. In clean view and OBS they alternate every four loops using the current genre and mix. The pin stays on this device until cleared.</p>
 <button id=pin>Pin current drawing</button><button id=unpin>Clear pin</button><p id=pairInfo></p></details>
-<button id=showStage>Play clean view</button><button id=saveScene>Export OBS source · HTML</button>
-<p>Tap the artwork to leave clean view. Export saves a standalone snapshot with sound. In OBS, add a Browser Source, choose Local file and select the HTML. Use Interact to start audio if prompted. Export again after edits.</p></dialog>
+<details><summary>Live controls</summary>
+<p>Dip lowers playback by 12 dB. Mute silences it. Both keep the music moving and reset when playback stops. Exports start at normal volume.</p>
+<p>In this panel or a focused clean view, use 1–6 for mixes, D for Dip and M for Mute. In OBS, use Interact. Shortcuts work while Radio is enabled.</p>
+<p>Each arrangement plays twice. Radio takes over from Evolve while enabled.</p></details>
+<button id=saveScene>Export OBS source · HTML</button>
+<p>Tap the artwork to leave clean view. Export saves a standalone snapshot with sound. In OBS, add a Browser Source, choose Local file and select the HTML. Use Interact to start audio if prompted. Export again after edits.</p><p id=health aria-live=off></p><button id=repair hidden>Restart audio</button></dialog>
 <dialog id=mixer><header><h1>Quiet radio</h1><button class=push id=mixDone>Done</button></header>
 <label class=row>Auto mix<select id=balance class=push><option>Manual</option><option>Balanced</option><option>Voice space</option></select></label>
 <p id=mixInfo></p><p id=mixState></p>
@@ -261,12 +303,14 @@ function has(mask,j){return mask.includes(j.toString(16))}
 
 // Four passes of the same art. Each phase is deterministic for saved drawings.
 // Radio changes the arrangement without changing the drawing or its seed.
-const presets=['Studio','Just chatting','Cozy gaming','BRB'];
+const presets=['Studio','Just chatting','Cozy gaming','BRB','Deep focus','Late night'];
 const levelsByScene=[
  [1,1,1,1,1,1,1,1,1,1,1],
  [.45,.43,.48,.33,.59,.38,.54,.49,.42,.47,.58],
  [.85,.81,.77,.65,.85,.77,.92,.88,.65,.72,.93],
- [1,1,.96,.95,1,.91,1,1,.95,.96,1]
+ [1,1,.96,.95,1,.91,1,1,.95,.96,1],
+ [.50,.43,.39,.28,.72,.33,.95,.83,.36,.48,.94],
+ [.43,.49,.37,.29,.55,.3,.64,.72,.24,.3,.71]
 ];
 let pass=0,clean=false,pin=null,second=false,pairReady=false;
 function syncPair(){
@@ -335,7 +379,7 @@ function syncService(){
 }
 function mediaPause(paused){
  if(!running||!serviceActive||!audio||mediaPaused===paused)return;
- mediaPaused=paused;
+ mediaPaused=paused;transportUI();
  $('continueRadio').hidden=!paused;
  if(paused){
   $('resume').hidden=true;
@@ -369,19 +413,90 @@ function stationUI(){
  $('repair').hidden=!doc.radio||!running;
  syncPair();
  $('radio').checked=!!doc.radio;
- $('scene').selectedIndex=doc.scene||0;
- $('scene').disabled=!doc.radio;
+ updateButtons();
  $('background').selectedIndex=doc.background||0;
  $('radioBtn').classList.toggle('air',!!doc.radio);
- $('radioBtn').textContent=doc.radio?'∞ Radio':'Radio';
+
  $('evolve').disabled=!!doc.radio;
  $('evolve').parentNode.title=doc.radio?'Radio controls variations while enabled':'';
- $('status').textContent=doc.radio?presets[doc.scene||0]+' · Remix every 2 loops':'Sketch loop · Original timing'
+
 }
-$('radioBtn').onclick=()=>{stationUI();station.showModal()};
+$('radioBtn').onclick=()=>{stationUI();station.showModal();station.scrollTop=0};
 $('done').onclick=()=>station.close();
 $('radio').onchange=e=>{commit({...doc,radio:e.target.checked});if(running){halt();start()}};
-$('scene').onchange=e=>commit({...doc,scene:e.target.selectedIndex});
+// Transport changes are local to the session. Exported scenes start at their normal level.
+let dipped=false,muted=false;
+const hints=[
+ 'Your full mix, with the instrument faders as set.',
+ 'Quieter melodies and lighter percussion for speech.',
+ 'A steady pulse with softer leads for gameplay.',
+ 'Fuller drums and brighter melodies for breaks.',
+ 'Sustained keys and strings with fewer distractions.',
+ 'Low, warm accompaniment with a soft kick.'
+];
+function outputLevel(){return muted?0:dipped?.25:1}
+function transportUI(){
+ $('radioBtn').textContent=muted?'Muted':dipped?'−12 dB':doc.radio?'∞ Radio':'Radio';
+ $('audition').textContent=mediaPaused?'Resume':running?'Stop':'Play';
+ $('dip').textContent=dipped?'Restore':'Dip';
+ $('quiet').textContent=muted?'Unmute':'Mute';
+ $('dip').setAttribute('aria-pressed',dipped);
+ $('quiet').setAttribute('aria-pressed',muted);
+ $('dip').disabled=$('quiet').disabled=!running||!doc.radio;
+ $('continueRadio').hidden=!mediaPaused;
+ $('repair').hidden=!doc.radio||!running;
+}
+function changeOutput(action){
+ if(!doc.radio||!running)return;
+ if(action==='dip')dipped=!dipped;
+ else muted=!muted;
+ if(monitor){
+  let param=monitor.output.gain,t=audio.currentTime;
+  param.cancelScheduledValues(t);
+  param.setTargetAtTime(outputLevel(),t,muted?.009:.075)
+ }
+ transportUI()
+}
+function selectScene(i){
+ if(!doc.radio||i===(doc.scene||0))return;
+ // Don't rebuild the drawing, audio graph or undo history during a performance.
+ doc={...doc,scene:i};
+ if(!embedded)try{localStorage.vibe=JSON.stringify(doc)}catch{say('Mix changed for this session only')}
+ if(bus&&running){
+  const t=audio.currentTime;
+  mixGraphs.get(bus)?.lines.forEach(line=>line.part.gain.cancelScheduledValues(t));
+  radioMix(t)
+ }
+ updateButtons()
+}
+function updateButtons(){
+ const i=doc.scene||0;
+ $('scenePanel').hidden=!doc.radio;
+ Array.from($('scenes').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ $('sceneInfo').textContent=hints[i];
+ $('status').textContent=doc.radio?presets[i]+' · Remix every 2 loops':'Sketch loop · Original timing';
+ transportUI()
+}
+presets.forEach((title,i)=>{
+ const button=document.createElement('button');
+ button.id='scene'+i;button.innerHTML='<span aria-hidden="true">'+(i+1)+'</span>'+title;
+ button.onclick=()=>selectScene(i);$('scenes').append(button)
+});
+$('audition').onclick=()=>{
+ if(mediaPaused)Device.playRadio();
+ else if(running)halt();else if(readyArt())start()
+};
+$('dip').onclick=()=>changeOutput('dip');
+$('quiet').onclick=()=>changeOutput('mute');
+document.addEventListener('keydown',e=>{
+ if(!doc.radio||(!station.open&&!clean)||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.matches?.('select,input:not([type=checkbox]),textarea'))return;
+ const key=e.key.toLowerCase();
+ if(/^[1-6]$/.test(key))selectScene(Number(key)-1);
+ else if(key==='d'||key==='m')changeOutput(key==='d'?'dip':'mute');
+ else return;
+ e.preventDefault()
+});
+
 $('background').onchange=e=>commit({...doc,background:e.target.selectedIndex});
 function stage(on){
  clean=on;if(!on)switchDrawing(false);
@@ -403,7 +518,7 @@ $('showStage').onclick=()=>{
  $('exitNotice').hidden=false;setTimeout(()=>$('exitNotice').hidden=true,2300)
 };
 function leaveStage(){
- if(!embedded&&clean){stage(false);stationUI()}
+ if(!embedded&&clean){stage(false);stationUI();if(muted||dipped){station.showModal();station.scrollTop=0}}
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')leaveStage()});
 $('paper').addEventListener('click',()=>{
@@ -668,7 +783,7 @@ function example(){
 function parse(s){
  if(s.length>524288)throw Error();
  let d=JSON.parse(s);
- if(d.radio!==undefined&&typeof d.radio!=='boolean'||d.scene!==undefined&&![0,1,2,3].includes(d.scene)||d.background!==undefined&&![0,1,2].includes(d.background))throw Error();
+ if(d.radio!==undefined&&typeof d.radio!=='boolean'||d.scene!==undefined&&![0,1,2,3,4,5].includes(d.scene)||d.background!==undefined&&![0,1,2].includes(d.background))throw Error();
  if(d.synth!==undefined&&typeof d.synth!=='boolean')throw Error();
  if(d.balance!==undefined&&![0,1,2].includes(d.balance))throw Error();
  if(d.calm!==undefined&&typeof d.calm!=='boolean')throw Error();
@@ -1729,8 +1844,8 @@ function connectOutput(){
  let meter=audio.createAnalyser();
  meter.fftSize=4096;
  master(bus,audio.createDynamicsCompressor(),meter);
- meter.connect(audio.destination);
- monitor={meter,data:new Float32Array(meter.fftSize),check:0,expected:[],quiet:0,first:0};
+ const output=gain(outputLevel());meter.connect(output).connect(audio.destination);
+ monitor={meter,output,data:new Float32Array(meter.fftSize),check:0,expected:[],quiet:0,first:0};
 }
 function releaseOutput(){
  const old=bus,previous=monitor;
@@ -1767,7 +1882,7 @@ function checkOutput(){
   lastRepair=now;rebuilds++;
   releaseOutput();connectOutput()
  }
- if(station.open)$('repair').hidden=false;
+ 
  if(station.open&&now>=(m.lastUI||0)){
   m.lastUI=now+.4;
   $('health').textContent='Loop '+(1+Math.floor(cycleStep/64))+' · '+(sounding?'Audio active':'Quiet')+' · Restarts '+rebuilds+' · Skips '+skipped+' · Late '+lateBlocks
@@ -1824,7 +1939,7 @@ function halt(){
  if(serviceActive){serviceActive=false;Device.background(false)}
  if(window.Device)Device.awake(false);
  if(ink===8)$('role').textContent='↓ Sparse · Busy ↑';
- $('listen').textContent='Play';generation++;running=false;clearInterval(timer);cancelAnimationFrame(frame);marks=[];
+ $('listen').textContent='Play';generation++;running=false;muted=dipped=false;transportUI();clearInterval(timer);cancelAnimationFrame(frame);marks=[];
  fx.clearRect(0,0,ov.width,ov.height);$('play').textContent='▷ Play';
  releaseOutput();$('mixState').textContent='';$('repair').hidden=true;$('health').textContent='';$('resume').hidden=true
 }
@@ -1853,7 +1968,7 @@ $('repair').onclick=()=>{
  start(loop)
 };
 async function start(loop=0){
- $('listen').textContent='Stop';playingGenre=doc.genre;let id=++generation;running=true;$('play').textContent='■ Stop';
+ $('listen').textContent='Stop';playingGenre=doc.genre;let id=++generation;running=true;transportUI();$('play').textContent='■ Stop';
  try{
  if(nativeRadio)syncService();else if(window.Device)Device.awake(true);
  await unlock();if(id!==generation)return;

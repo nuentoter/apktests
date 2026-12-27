@@ -1,4 +1,4 @@
-# Reedloop Vibe 3.5
+# Reedloop Vibe 3.6
 
 An offline musical sketchbook. Open assets/index.html in a modern browser or use the Android app. The Vibe package installs alongside original Reedloop. Its Vibe2 JSON drawings are separate from classic sequencer projects.
 
@@ -117,3 +117,13 @@ Radio → Synth only switches the preview and export to modeled drums and string
 The drum grid and density thresholds stay the same. Hi-hats have alternating accents, ghost hits use darker filters and the kick has gentler sub reinforcement. Synth only builds drumhead and cymbal resonances in memory at startup. Modeled string tones use frequency-dependent body resonances, a filtered noise component and separate harmonic decay for plucked notes. Bowed parts swell over the phrase and release into the next note. Keys, bells and winds have short note tails. Bass stays tightly gated.
 
 The 79 embedded PCM assets are unchanged. The update applies to both standard and synth-only playback where appropriate. All features remain unlocked during testing. Run test_timbre.py with CHROME set to Chromium. Optionally set SOURCE to an older editor path and DEMO_PREFIX to a file prefix to capture the same 13-second stereo Trip Hop example from each sound bank as signed 16-bit PCM at 32 kHz.
+
+## Radio controls in 3.6
+
+Enable Infinite radio and press Play in the Radio panel. Choose Studio (1), Just chatting (2), Cozy gaming (3), BRB (4), Deep focus (5) or Late night (6). Changes fade across the instrument channels without restarting playback. The preset sits on top of the current drawing, faders and Auto mix. Studio returns to the full mix. The last selection is stored with the project.
+
+Dip (D) drops playback to 25% amplitude, approximately −12 dB. Restore brings it back. Mute (M) silences playback without stopping the clock. Unmute returns to the previous level, including Dip. These controls apply only during playback. Stopping or restarting playback resets both. They are excluded from project saves and OBS snapshots.
+
+Keyboard shortcuts work in the Radio panel and focused clean view while Infinite radio is enabled. In OBS, focus the source with Interact. Changes made inside a standalone scene last until reload. Export again from the editor to change the starting mix.
+
+Run test_live.py with CHROME set to Chromium to check timing, mixer continuity, live attenuation, recovery behavior, layout and exported scene keys. Set DEMO to an HTML path to save a synth-only Deep focus example. All features remain unlocked for testing. No billing code or trial timer is enabled.
