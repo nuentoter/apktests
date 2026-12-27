@@ -69,6 +69,7 @@ dialog p{line-height:1.5}#toast{position:absolute;bottom:12px;left:50%;transform
 #radioBtn{background:#e2daff;color:#492899;padding:0 9px;font-size:13px}
 #radioBtn.air,#showStage{background:#5935bc;color:white}
 #station{max-height:92vh;overflow:auto}
+#station [hidden]{display:none!important}
 #station label{display:flex;align-items:center;justify-content:space-between;font-weight:650;gap:8px;margin:9px 0;font-size:14px}
 #station select{max-width:59%;font-size:14px}
 #station input{accent-color:#5935bc;width:25px;height:25px}
@@ -98,6 +99,9 @@ dialog p{line-height:1.5}#toast{position:absolute;bottom:12px;left:50%;transform
 <div hidden id=exitNotice>Tap the artwork to return</div><button hidden id=resume>Tap to start audio</button>
 <dialog id=station><header><h1>Radio</h1><button class=push id=done>Done</button></header>
 <label>Infinite radio<input id=radio type=checkbox></label>
+<div id=screenOption hidden><label>Play with screen off<input id=screenOff type=checkbox></label>
+<p>Keep Radio playing when you lock your phone or switch apps. Use the media controls to pause or stop. Closing Reedloop from Recents ends playback.</p>
+<button id=continueRadio hidden>Resume Radio</button></div>
 <p id=status></p><p id=health aria-live=off></p><button id=repair hidden>Restart audio</button><p>Each version plays twice. Radio remixes the next eight bars in the same key and takes over from Evolve.</p>
 <label>Stream mix<select id=scene><option>Studio</option><option>Just chatting</option><option>Cozy gaming</option><option>BRB</option></select></label>
 <label>Backdrop<select id=background><option>Paper</option><option>Transparent</option><option>Midnight</option></select></label>
@@ -285,7 +289,49 @@ function radioMix(t){
  graph.lines.forEach((line,i)=>line.part.gain.setTargetAtTime(radioLevel(i),t,.24))
 }
 const station=$('station');
+const nativeRadio=!!(window.Device&&typeof Device.background==='function'&&!embedded);
+let screenOff=false,mediaPaused=false,serviceActive=false;
+try{screenOff=nativeRadio&&localStorage.screenOff==='1'}catch{}
+function backgroundEnabled(){return !!(nativeRadio&&screenOff&&doc.radio)}
+function syncService(){
+ if(!nativeRadio)return;
+ const wanted=running&&backgroundEnabled();
+ if(serviceActive!==wanted){
+  serviceActive=wanted;
+  Device.background(wanted)
+ }
+ Device.awake(running&&!wanted)
+}
+function mediaPause(paused){
+ if(!running||!serviceActive||!audio||mediaPaused===paused)return;
+ mediaPaused=paused;
+ $('continueRadio').hidden=!paused;
+ if(paused){
+  $('resume').hidden=true;
+  $('health').textContent='Paused · Radio stops after five minutes';
+  audio.suspend().catch(()=>halt())
+ }else{
+  audio.resume().then(()=>{if(running&&!mediaPaused)tick()}).catch(()=>halt())
+ }
+}
+$('continueRadio').onclick=()=>Device.playRadio();
+function backgroundUnavailable(){
+ screenOff=false;serviceActive=false;
+ $('screenOff').checked=false;
+ try{localStorage.screenOff='0'}catch{}
+ if(document.hidden)halt();else syncService()
+}
+function leaveEditor(){if(!embedded&&!backgroundEnabled())halt()}
+function backgroundTick(){if(serviceActive&&running&&!mediaPaused&&bus)tick()}
+$('screenOff').onchange=e=>{
+ screenOff=e.target.checked;
+ try{localStorage.screenOff=screenOff?'1':'0'}catch{}
+ if(mediaPaused&&!screenOff)halt();
+ syncService()
+};
 function stationUI(){
+ $('screenOption').hidden=!nativeRadio||!doc.radio;
+ $('screenOff').checked=screenOff;
  $('repair').hidden=!doc.radio||!running;
  syncPair();
  $('radio').checked=!!doc.radio;
@@ -332,7 +378,7 @@ $('paper').addEventListener('click',()=>{
  else if(audio?.state!=='running')startAudio()
 });
 function startAudio(){
- if(!running)start();else audio?.resume()
+ if(mediaPaused)Device.playRadio();else if(!running)start();else audio?.resume()
 }
 $('resume').onclick=startAudio;
 function audioHint(){
@@ -608,7 +654,10 @@ $('depth').onchange=e=>{
  let fx=(doc.fx||Array(5).fill(75)).slice();fx[doc.genre]=+e.target.value;commit({...doc,fx})
 };
 function update(){
- stationUI();if(bus&&running)radioMix(audio.currentTime);
+ stationUI();
+ if(mediaPaused&&!backgroundEnabled())halt();
+ if(running)syncService();
+ if(bus&&running)radioMix(audio.currentTime);
  showMix();
  if(running&&bus&&(playingGenre!==doc.genre||mixGraphs.get(bus)?.organ!==organId())){halt();start()}
  roleUI();
@@ -1497,7 +1546,7 @@ function checkOutput(){
 
 let lateBlocks=0,lastDraw=-1;
 function tick(){
- if(!running||!bus)return;
+ if(!running||!bus||mediaPaused)return;
  const now=audio.currentTime;
  // After a stall keep the next note and re-anchor once, never play a burst of overdue notes.
  if(next<now+.012){lateBlocks++;next=now+.032}
@@ -1540,6 +1589,9 @@ function animate(){
 }
 function halt(){
  pass=phase=0;switchDrawing(false);ripples=[];lastMark=null;
+ if(mediaPaused&&audio)audio.resume().catch(()=>{});
+ mediaPaused=false;$('continueRadio').hidden=true;
+ if(serviceActive){serviceActive=false;Device.background(false)}
  if(window.Device)Device.awake(false);
  if(ink===8)$('role').textContent='↓ Sparse · Busy ↑';
  $('listen').textContent='Play';generation++;running=false;clearInterval(timer);cancelAnimationFrame(frame);marks=[];
@@ -1573,7 +1625,7 @@ $('repair').onclick=()=>{
 async function start(loop=0){
  $('listen').textContent='Stop';playingGenre=doc.genre;let id=++generation;running=true;$('play').textContent='■ Stop';
  try{
- if(window.Device)Device.awake(true);
+ if(nativeRadio)syncService();else if(window.Device)Device.awake(true);
  await unlock();if(id!==generation)return;
  audioHint();
  lastDraw=-1;lateBlocks=rebuilds=skipped=0;lastRepair=-Infinity;lastResume=performance.now();
@@ -1587,7 +1639,7 @@ $('genre').onchange=e=>{
  let was=running;halt();commit({...doc,genre:e.target.selectedIndex});if(was)start()
 };
 $('feel').onchange=e=>commit({...doc,feel:e.target.selectedIndex});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&!embedded)halt()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leaveEditor()});
 choose(ink);update();
 if(embedded){
  stage(true);start();setInterval(audioHint,650)

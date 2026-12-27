@@ -1,4 +1,4 @@
-# Reedloop Vibe 3.1.2
+# Reedloop Vibe 3.2
 
 An offline musical sketchbook. Open assets/index.html in a modern browser or use the Android app. The Vibe package installs alongside original Reedloop. Its Vibe2 JSON drawings are separate from classic sequencer projects.
 
@@ -64,7 +64,7 @@ Select black Drums. The readout shows complexity while drawing and during playba
 
 Open Radio and enable Infinite radio. Each pair of four-bar passes shares one arrangement while the drawing and seed stay fixed. Leave Radio off for the previous looping behavior. Studio preserves the starting mix, Just chatting leaves more space for speech, Cozy gaming is a moderate reduction and BRB is close to full level. These are fixed mixes. Reedloop does not listen to the microphone.
 
-Choose Paper, Transparent or Midnight. Play clean view hides the editor until you tap the drawing or press Escape. On Android playback keeps the screen awake and pauses when you leave the app.
+Choose Paper, Transparent or Midnight. Play clean view hides the editor until you tap the drawing or press Escape. By default Android playback keeps the screen awake and stops when you leave the app. See the screen-off option below.
 
 Export OBS source saves a standalone HTML snapshot with the drawing, engine and sounds. Copy it to the streaming computer and select it as a local file in an OBS Browser Source. Use Interact if the browser asks you to start audio. Check audio routing and levels in a short recording before going live. Re-export after changing a drawing. The HTML includes the drawing data, so share it only if you want others to have a copy.
 
@@ -91,3 +91,11 @@ Mix → Smooth playback defaults on in Android. This device preference shortens 
 Radio schedules up to 440 ms ahead. A delay longer than the buffer can still be audible. The Late counter records clock adjustments. The master leaves more headroom and softens loud peaks. Overall playback is quieter.
 
 Run test_stability.py with CHROME set to Chromium to exercise a 265 ms scheduling stall and render eleven simultaneous colors at maximum fader levels across all six genres.
+
+## Android 3.2 background Radio (experimental)
+
+Open Radio, enable Infinite radio and Play with screen off, then tap Play. This opt-in preference stays on this device. The setting allows the display to sleep. Switching apps or locking the phone keeps the existing Web Audio graph and remix position. Android media controls provide pause, resume and stop. On interruption or a noisy audio route event the service pauses and waits for manual resume. It ends after five minutes paused. Removing Reedloop from Recents ends playback.
+
+The Android media playback service supplies an extra timing callback while hidden. It holds a partial wake lock during playback and releases it on pause or shutdown. No Internet or microphone permission is declared. Background playback costs battery. The engine still depends on the editor WebView. A killed or frozen renderer can end playback. The service stops if a hidden timing call goes unanswered for 15 seconds.
+
+Run test_background.py with Playwright and CHROME set to Chromium. It simulates the Android bridge and checks the fallback clock with the browser timer disabled. On hardware also check the lock screen for at least six loops, pause and resume in system controls, disconnect headphones, return to the editor and stop playback. Confirm the media notification closes.

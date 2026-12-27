@@ -1,6 +1,10 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.nuentoter.reedloop.vibe" android:versionCode="16" android:versionName="3.1.2">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.nuentoter.reedloop.vibe" android:versionCode="17" android:versionName="3.2">
 <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+<uses-permission android:name="android.permission.WAKE_LOCK"/>
 <application android:allowBackup="false" android:label="Reedloop Vibe" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.NoActionBar" android:usesCleartextTraffic="false">
-<activity android:name="org.nuentoter.reedloop.Main" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
+<service android:name="org.nuentoter.reedloop.RadioService" android:exported="false" android:foregroundServiceType="mediaPlayback" android:stopWithTask="true"/>
+<activity android:launchMode="singleTask" android:name="org.nuentoter.reedloop.Main" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
 </activity></application></manifest>

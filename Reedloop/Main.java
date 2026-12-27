@@ -33,6 +33,7 @@ public class Main extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setJavaScriptEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
         s.setDomStorageEnabled(true);
         page.setWebViewClient(new WebViewClient(){
             public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}
@@ -56,6 +57,14 @@ public class Main extends Activity {
         }
         @JavascriptInterface public void awake(boolean on){
             runOnUiThread(()->page.setKeepScreenOn(on));
+        }
+        @JavascriptInterface public void playRadio(){
+            runOnUiThread(()->{
+                if(radio&&!hidden)startService(new Intent(Main.this,RadioService.class).setAction("play"));
+            });
+        }
+        @JavascriptInterface public void background(boolean on){
+            runOnUiThread(()->setRadio(on));
         }
         @JavascriptInterface public void scene(String packed){
             if(packed.length()>700000||!packed.matches("[A-Za-z0-9+/=]+"))return;
@@ -121,6 +130,35 @@ public class Main extends Activity {
             }
         }catch(Exception e){toast("Could not read or write project");}
     }
-    protected void onPause(){page.evaluateJavascript("halt()",null);super.onPause();}
-    protected void onDestroy(){page.destroy();super.onDestroy();}
+    boolean radio,hidden;
+    void setRadio(boolean on){
+        if(on==radio||isDestroyed())return;
+        radio=on;
+        Intent intent=new Intent(this,RadioService.class);
+        if(!on){
+            if(RadioService.owner.get()==this){
+                RadioService.owner.clear();
+                stopService(intent);
+            }
+            return;
+        }
+        RadioService.owner=new java.lang.ref.WeakReference<>(this);
+        try{startForegroundService(intent);}
+        catch(RuntimeException e){radioUnavailable();}
+    }
+    void radioUnavailable(){
+        setRadio(false);
+        page.evaluateJavascript("backgroundUnavailable()",null);
+        toast("Background audio unavailable. Open Radio to retry.");
+    }
+    protected void onPause(){
+        hidden=true;
+        page.evaluateJavascript("leaveEditor()",null);
+        super.onPause();
+    }
+    protected void onResume(){super.onResume();hidden=false;}
+    public void onBackPressed(){
+        if(radio)moveTaskToBack(true);else super.onBackPressed();
+    }
+    protected void onDestroy(){setRadio(false);page.destroy();super.onDestroy();}
 }

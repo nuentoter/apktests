@@ -10,7 +10,7 @@ mkdir "$build/classes"
 "$bt/aapt2" link -o "$build/app.apk" -I "$api" --manifest AndroidManifest.xml -A assets "$build/res.zip"
 compiler=(javac)
 if [[ -n ${ECJ:-} ]]; then compiler=(java -jar "$ECJ" -proc:none); fi
-"${compiler[@]}" -source 8 -target 8 -bootclasspath "$api:$bt/core-lambda-stubs.jar" -d "$build/classes" Main.java
+"${compiler[@]}" -source 8 -target 8 -bootclasspath "$api:$bt/core-lambda-stubs.jar" -d "$build/classes" Main.java RadioService.java
 "$bt/d8" --lib "$api" --min-api 26 --output "$build" "$build"/classes/org/nuentoter/reedloop/*.class
 (cd "$build"; zip -q app.apk classes.dex)
 "$bt/zipalign" -f 4 "$build/app.apk" "$build/aligned.apk"
