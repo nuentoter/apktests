@@ -1,0 +1,39 @@
+# Reedloop Vibe 2.4
+
+An offline musical sketchbook. Open assets/index.html in a modern browser or use the Android app. The Vibe package installs alongside original Reedloop. Its Vibe2 JSON drawings are separate from classic sequencer projects.
+
+Tap Play for the example or New for blank paper. Try a dark line rising from bottom left to top right, a purple bass wave and gold bell dots. Touching down previews a sound. The scanner reads the page from left to right over four bars. Each color has its own rhythm and generated phrases. The vertical span in each of 64 time windows sets register, melodic variation and sometimes harmony. Drum strokes switch between four groove families by height. Crossings layer different colors. Ink stays freeform regardless of timing. The dot cycles four widths. Erase removes strokes. Remix changes the seed. Undo and redo cover up to 48 changes.
+
+The most recent drawing is stored locally. Use the three-dot menu to export and reopen projects (512 KiB maximum). No network is needed. Back up before removing the app.
+
+## Build
+Use JDK 17, zip, Android SDK platform 35 and build tools 35.0.0. Set ANDROID_HOME and run bash build.sh. The script creates a local development certificate if absent. Use independent release signing for distribution. To run UI and audio tests install Python Playwright and its Chromium browser and run python test.py. CHROME optionally points to an existing Chromium executable.
+
+## Audio
+Original procedural Web Audio synthesis and patterns. Four one-shot drum sounds generated with Sound for Reedloop 1.2 are embedded as mono 32 kHz PCM. Hi-hats use synthesized noise. Code under MIT, see LICENSE.
+
+## Genres in 2.1
+
+The genre menu rearranges the current picture. Roles opens a full list for the selected style. At Groove speed the five arrangements run at 100, 146, 168, 122 and 80 BPM respectively. Drift and Rush move the tempo down or up by about 10%. Classic keeps the earlier feel settings and is selected for projects saved in 2.0. Export before updating to keep a backup.
+
+Each style has its own part rhythms, bass pattern, chord choices, swing and drum accents. New styles share a minor key and a chord per bar across all eight pitched voices. Stroke height influences chord inversion, melody register, bass variation and drum density. The seed fixes the key, progression and phrase choices. The mixer lowers supporting parts in dense areas and ducks the bass on shared kick hits. Browser tests exercise the canvas, persistence, project migration and offline audio rendering across all five arrangements.
+
+## Sound design in 2.2
+
+Select FX + Roles to see the patch assigned to every marker and set effect depth during playback. The drawing saves a separate 0–100 setting per genre (default 75). Zero leaves the new instrument voices and drum tuning intact. Select Classic for the original synthesis and groove without the new effects layer.
+
+Each bank defines eight two-oscillator patches, filter and amplitude envelopes, and a drum treatment using the existing four samples plus synthesized kick reinforcement and hats. Parallel stereo effects include chorus and gated ambience for Synthwave, swept filtering for Psytrance, break saturation for Jungle, digital quantization for IDM and modulated delays for Trip Hop. The code generates the notes from the sketch. No external recordings or downloads are required.
+
+## Arrangements in 2.3
+
+Evolve defaults on for the five styles. Find it under FX + Roles. The four passes change accompaniment patterns, brightness, fills and dynamics over sixteen bars. Turning it off repeats the first pass. The effect of these changes depends on which colors are drawn. Saved 2.0–2.2 drawings open with updated arrangements, while Classic keeps its previous synthesis and timing.
+
+Synthwave uses held roots and moving octave parts. Psytrance reserves the downbeat for the kick. Jungle builds a fresh drum buffer from the onboard kit and slices it at playback. IDM layers five-, seven- and eleven-step patterns. Trip Hop delays the snare and uses seventh chords with an FM electric piano attack. Roles includes a drawing tip for each style.
+
+## Drum engine 2.4
+
+Use the gray Kick marker for a quarter-note pulse. Height sets strike strength. Short strokes between beats trigger a single kick at their first sixteenth. Where gray and black overlap, gray owns the kick and black plays the rest of the groove. Outside gray strokes the original black marker plays a complete kit. Jungle slices are built without embedded kicks to prevent doubling. Classic keeps the original rhythm and melodic synthesis with the new drum sounds.
+
+The embedded bank holds 72 mono 32 kHz PCM one-shots. There are six instruments (kick, floor tom, rack tom, snare, closed hat and open hat), two kits, three velocity levels and two alternating variants per level. The acoustic-style samples are Sound-generated drum hits with synthesized transients, resonances and filtering. The electronic kit emphasizes modeled envelopes and oscillators. Variants include processed versions of the same source hits. These are not live studio multisamples. The engine applies slight seeded variation to timing, playback rate and level, keeps kicks on the clock and closes open hats on subsequent hat strikes.
+
+Run python test.py for playback, drawing, gray kick isolation, overlap, alternation, phase and mix tests. The app works offline and needs no sample downloads. The signed APK is distributed separately. Build with your own development key. Never commit a signing key.
