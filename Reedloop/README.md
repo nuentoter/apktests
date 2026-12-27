@@ -1,4 +1,4 @@
-# Reedloop Vibe 3.9
+# Reedloop Vibe 4.0
 
 An offline musical sketchbook. Open assets/index.html in a modern browser or use the Android app. The Vibe package installs alongside original Reedloop. Its Vibe2 JSON drawings are separate from classic sequencer projects.
 
@@ -147,3 +147,9 @@ Flute, reed, glass, buzz, bell and keys respond to local slope, bends, short mar
 Drumstick strength shapes the treble and decay of the attack. Kit pieces sit at different positions across the stereo field. The kick stays centered. Bowed strings have less sliding between nearby pitches, a varying vibrato rate, and a short bow onset. The section shares wood and bridge resonances. Pizzicato has a separate pluck transient. Night analog and Resonant use independent oscillator drift, Cathedral models the start of pipe airflow, and rotary voices have a subtle key click. Existing drawings use the new sound automatically. Timing and drawing controls are unchanged.
 
 Run python test_fidelity.py with Playwright and Chromium to check isolated drum, string and organ renders. Set SOURCE to an earlier editor HTML and DEMO_PREFIX to a file prefix to compare 4-second stereo renders at 32 kHz, signed 16-bit little-endian. Use test_timbre.py for mixed sound banks and test_stability.py for dense mixes.
+
+## 4.0 • Drawing desk
+
+The editor uses a dark surround, lightly dotted paper, and a unique waveform symbol for each marker. The color and name still identify the same instrument. Tap the corner brackets beside the pen size to expand the canvas. The current marker, undo, redo, eraser, width, transport and tempo stay available. Tap the brackets again to restore the palette. Wide screens move the tools beside the paper. Radio stage and OBS retain clean output. The audio engine and saved drawing format remain unchanged.
+
+Run python test_layout.py with Playwright and Chromium to check the editor at ten viewport sizes. Set CHROME to override the browser executable.

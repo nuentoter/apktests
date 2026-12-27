@@ -140,12 +140,129 @@ dialog p{line-height:1.5}#toast{position:absolute;bottom:12px;left:50%;transform
 #station #repair{font-size:13px;min-height:33px}
 @media(max-width:345px){#station #scenes button{font-size:12px;padding:5px;gap:4px}}
 #station #movement{font-size:12px;color:#5935bc;margin:0 0 10px}
+/* Vibe 4 • ink desk */
+body:not(.stage){background:radial-gradient(ellipse at 12% 0,#302849,transparent 64%),#151422;color:#f9f6ff}
+body:not(.stage) main{padding:10px 12px max(12px,env(safe-area-inset-bottom));gap:7px;max-width:1160px}
+main button,main select{border-radius:12px;transition:background-color .14s,transform .14s}
+main button:focus-visible,main select:focus-visible{outline:2px solid #ffb686;outline-offset:1px}
+main header{gap:6px}
+main header h1{font-size:23px;letter-spacing:-1.25px}
+main header small{color:#c6b2ff;font-size:10px}
+main header>svg{background:#fff8e9;border-radius:12px;padding:4px;flex:none}
+main header button,#mixBtn,#new,#menu{background:#ffffff0f;color:#fff;font-size:13px;min-height:40px;padding:0 10px}
+main header button svg,#radioBtn svg{width:17px;height:17px}
+#menu{letter-spacing:1px}
+#style{gap:6px}
+#style>*{min-height:40px}
+#genre,#guide,#radioBtn,#feel,#remix{background:#343149;color:#eeeafa}
+#genre{flex:1;text-align:left;font-size:13px}
+#tempo{font:600 11px monospace;color:#cdc5dc;padding:0 3px}
+#guide,#radioBtn{font-size:12px;padding:0 9px}
+#radioBtn{background:#d0bbff;color:#241943;gap:5px}
+#radioBtn.air{background:#a6efcf;color:#123a31}
+body:not(.stage) #paper{background-color:#fffaf0;background-image:radial-gradient(#a4978138 .85px,transparent 1px);background-size:20px 20px;background-position:center;border-radius:19px;box-shadow:0 4px 14px #08061933}
+#hint{color:#685d71;inset:40% 0 auto;font-size:14px}
+#hint b{font-size:19px;letter-spacing:-.5px;color:#322745}
+nav{gap:3px}
+nav button,#width{min-width:40px;min-height:40px;padding:0;color:#e2dbfa}
+nav svg{width:20px;height:20px}
+#width{background:#fffaf0}
+#erase.on,#focus[aria-pressed=true]{background:#cdb4ff;color:#20192f}
+#role{color:#eae1fd;font-size:12px;line-height:1.25}
+#organMenu,#bowStyle{width:100%;flex:1;margin:auto}
+#pens{gap:5px;display:grid;grid-template-columns:repeat(11,minmax(0,1fr))}
+#pens button{position:relative;width:100%;gap:4px;padding:5px 2px;border-radius:11px;font-size:11px;color:#e5e1f0;min-height:48px}
+#pens i{width:100%;height:25px;border-radius:8px;aspect-ratio:auto;box-shadow:inset 0 0 0 1px #fff3;display:grid;place-items:center}
+#pens i svg{width:30px;height:19px;color:white;stroke-width:2.3;filter:drop-shadow(0 1px 1px #15132d44)}
+#pens .chosen{background:#fffaf0;color:#211d32}
+#pens .chosen i{width:88%;outline:0}
+#pens button:active{transform:scale(.94)}
+footer{margin:0;gap:7px}
+footer>*{min-height:48px;font-size:14px;border-radius:14px}
+#play{background:#ff987a;color:#281729;font-weight:850;font-size:16px}
+#play.playing{background:#a6efcf;color:#133932}
+#remix svg{width:18px}
+#feel{font-size:14px}
+@media(max-width:360px),(max-height:529px),(min-width:780px) and (orientation:landscape){#feel{font-size:12px;padding:0 2px;min-width:82px}#remix{font-size:13px;padding:0 4px}}
+dialog{color:#25223a;box-shadow:0 18px 60px #05041288;max-height:92dvh}
+dialog::backdrop{background:#090819ae}
+dialog header h1{font-size:22px}
+dialog input[type=checkbox]{accent-color:#6845bf}
+#gesture{height:20px;width:20px}
+#help p{font-size:14px}
+#help header,#mixer header,#station header{border-bottom:1px solid #ebe6de}
+#station #showStage,#listen{background:#302746}
+#station #saveScene{background:#5935bc}
+#deck{background:linear-gradient(130deg,#382d58,#201e32)}
+@media(max-width:600px){
+ #pens{grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+ #pens button{grid-column:span 2;min-height:46px;font-size:11px;padding:3px;gap:2px}
+ #pens button:nth-child(7){grid-column:2/span 2}
+ #pens i{height:24px}
+}
+@media(max-width:390px){
+ main header h1{font-size:20px}
+ main header button,#mixBtn,#new,#menu{padding:0 8px}
+ #style{gap:4px}#genre,#guide,#radioBtn{padding:0 6px;font-size:12px}
+ #mixBtn svg{display:none}
+}
+@media(max-width:350px){
+ main header h1{font-size:18px}
+ main header{gap:3px}
+ #radioBtn svg{display:none}
+ #role{font-size:10px}
+ #remix svg{display:none}
+ #pens button{font-size:10px}
+ nav{gap:1px}
+}
+@media(min-width:780px) and (orientation:landscape) and (min-height:530px){
+ body:not(.stage) main{display:grid;grid-template-columns:minmax(0,1fr) 316px;grid-template-rows:auto auto 1fr auto auto;grid-template-areas:"head head" "paper style" "paper pens" "paper tools" "paper foot";gap:16px;padding:22px}
+ main header{grid-area:head}#paper{grid-area:paper}#style{grid-area:style;flex-wrap:wrap}
+ #style #genre{flex-basis:70%}#style #radioBtn,#style #guide{flex:1}
+ nav{grid-area:tools}footer{grid-area:foot}
+ #pens{grid-area:pens;grid-template-columns:repeat(3,1fr);align-content:center;gap:7px}
+ #pens button{min-height:50px;padding:5px;font-size:12px}
+ #pens i{height:clamp(22px,5vh,48px)}
+ #pens i svg{width:38px;height:24px}
+}
+@media(max-height:529px) and (min-width:550px){
+ body:not(.stage) main{display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:auto auto 1fr auto;grid-template-areas:"head style" "paper tools" "paper pens" "paper foot";padding:5px 8px;gap:5px}
+ main header{grid-area:head;gap:3px}main header small,#tempo,#mixBtn svg,#remix svg,#radioBtn svg{display:none}
+ main header h1{font-size:17px}main header button,#mixBtn,#menu,#new{padding:0 6px;min-height:36px}
+ #style{grid-area:style;gap:3px}#style>*{font-size:11px;padding:0 4px;min-height:36px}
+ #paper{grid-area:paper}nav{grid-area:tools;gap:0}#role{font-size:10px}
+ #pens{grid-area:pens;grid-template-columns:repeat(4,1fr);align-content:center}
+ #pens button,#pens button:nth-child(7){grid-column:auto;min-height:36px;font-size:10px;padding:2px;gap:1px}
+ #pens i{height:20px}
+ footer{grid-area:foot}footer>*{min-height:40px}
+}
+body.focus:not(.stage) main{display:flex;gap:5px;padding:6px}
+#pens button{grid-template-columns:1fr}
+#pens i{max-width:75px}
+#pens .chosen i{width:100%}
+@media(min-width:780px) and (min-height:530px) and (max-height:610px){
+ body:not(.stage) main{gap:7px;padding:10px}
+ #pens button{padding:3px;gap:2px}
+ #pens{gap:4px}
+}
+@media(max-height:529px) and (min-width:550px) and (max-width:620px){
+ main header>svg{display:none}
+}
+@media(max-height:529px) and (max-width:549px){
+ body:not(.stage) main{gap:3px;padding:4px}
+ main header>svg,main header small,#remix svg{display:none}
+ main header button,#new,#mixBtn,#menu,#style>*,nav button,#width,footer>*{min-height:30px}
+ #pens button{min-height:30px;padding:1px}
+ #pens i{height:16px}
+ #pens i svg{height:14px}
+}
+.focus main>header,.focus #style,.focus #pens{display:none}
 </style>
 <main>
-<header><svg style="width:39px;height:38px" viewBox="0 0 40 40"><path stroke="#6744db" stroke-width="6" d="M4 24 Q17 -12 16 20 T36 15"/><path stroke="#f05c42" stroke-width="6" d="M5 32L33 8"/></svg><h1>Reedloop</h1><small>VIBE</small><button id=mixBtn class=push>Mix</button><button id=new>＋ New</button><button id=menu aria-label="Project and help">•••</button></header>
-<div class=row id=style><select id=genre aria-label="Genre"><option>80s Synthwave</option><option>Psytrance</option><option>DnB / Jungle</option><option>IDM</option><option>Trip Hop</option><option>Classic</option></select><strong id=tempo></strong><button id=radioBtn class=push>Radio</button><button id=guide>FX + Roles</button></div>
-<div id=paper><canvas id=art></canvas><canvas id=overlay></canvas><div id=hint hidden>Pick a color and draw<br>Higher strokes play higher phrases</div><div id=toast hidden></div></div>
-<nav><button id=undo aria-label=Undo><svg viewBox="0 0 24 24"><path d="M9 4L3 10l6 6M4 10h11a5 5 0 010 10h-3"/></svg></button><button id=redo aria-label=Redo><svg style="transform:scaleX(-1)" viewBox="0 0 24 24"><path d="M9 4L3 10l6 6M4 10h11a5 5 0 010 10h-3"/></svg></button><select hidden id=organMenu aria-label="Organ sound"></select><span id=role></span><select id=bowStyle aria-label="Strings articulation" hidden><option>Auto</option><option>Bow</option><option>Pluck</option><option>Stab</option></select><button id=erase class=push aria-label="Erase whole strokes"><svg viewBox="0 0 24 24"><path d="M3 14L15 2l7 7-11 11H9zM9 8l7 7M9 20h13"/></svg></button><button id=width aria-label="Marker thickness"><i></i></button></nav>
+<header><svg style="width:39px;height:38px" viewBox="0 0 40 40"><path stroke="#6744db" stroke-width="6" d="M4 24 Q17 -12 16 20 T36 15"/><path stroke="#f05c42" stroke-width="6" d="M5 32L33 8"/></svg><h1>Reedloop</h1><small>VIBE</small><button id=mixBtn class=push><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4v9m0 5v2M12 4v3m0 5v8M19 4v10m0 5v1M2 14h6m1-6h6m1 7h6"/></svg>Mix</button><button id=new>＋ New</button><button id=menu aria-label="Project and help">•••</button></header>
+<div class=row id=style><select id=genre aria-label="Genre"><option>80s Synthwave</option><option>Psytrance</option><option>DnB / Jungle</option><option>IDM</option><option>Trip Hop</option><option>Classic</option></select><strong id=tempo></strong><button id=radioBtn class=push><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 8q-4 4 0 8M15 8q4 4 0 8M6 4q-8 8 0 16M18 4q8 8 0 16M12 12h.1"/></svg>Radio</button><button id=guide>FX + Roles</button></div>
+<div id=paper><canvas id=art></canvas><canvas id=overlay></canvas><div id=hint hidden><b>Draw your first sound</b><br>Choose a color, then make a mark.</div><div id=toast hidden></div></div>
+<nav><button id=undo aria-label=Undo><svg viewBox="0 0 24 24"><path d="M9 4L3 10l6 6M4 10h11a5 5 0 010 10h-3"/></svg></button><button id=redo aria-label=Redo><svg style="transform:scaleX(-1)" viewBox="0 0 24 24"><path d="M9 4L3 10l6 6M4 10h11a5 5 0 010 10h-3"/></svg></button><select hidden id=organMenu aria-label="Organ sound"></select><span id=role></span><select id=bowStyle aria-label="Strings articulation" hidden><option>Auto</option><option>Bow</option><option>Pluck</option><option>Stab</option></select><button id=erase class=push aria-label="Erase whole strokes"><svg viewBox="0 0 24 24"><path d="M3 14L15 2l7 7-11 11H9zM9 8l7 7M9 20h13"/></svg></button><button id=width aria-label="Marker thickness"><i></i></button><button id=focus aria-label="Expand drawing canvas" aria-pressed=false><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button></nav>
 <section id=pens></section>
 <footer><button id=play>▷ Play</button><button id=remix><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path stroke-width="3" d="M8 8h.1M12 12h.1M16 16h.1"/></svg>Remix</button><select id=feel aria-label="Tempo"><option>Drift</option><option>Groove</option><option>Rush</option></select></footer>
 </main>
@@ -971,12 +1088,19 @@ $('open').onclick=()=>{$('help').close();if(window.Device)Device.open();else $('
 $('file').onchange=async e=>{let f=e.target.files[0];if(f)restoreProject(f.size<=524288?await f.text():'');e.target.value=''};
 const widths=[7,17,35,60];
 function nib(){let i=$('width').firstElementChild;i.style.width=i.style.height=[5,10,17,25][size]+'px';i.style.color=colors[ink]}
+$('focus').onclick=()=>{
+ const active=document.body.classList.toggle('focus');
+ $('focus').setAttribute('aria-pressed',active);
+ $('focus').setAttribute('aria-label',active?'Restore drawing controls':'Expand drawing canvas');
+ $('focus').querySelector('path').setAttribute('d',active?'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5':'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5')
+};
+const penSymbols=['M2 11Q9 -5 16 11T30 11','M2 15L9 5V15L16 5V15L23 5V15L30 5','M2 11H8L12 4L17 18L21 11H30','M2 15V6H9V15H16V6H23V15H30','M2 14Q9 4 16 11T30 8','M2 16H7Q10 16 11 9Q16 -3 21 9Q22 16 25 16H30','M4 5V16M10 5V12M16 5V16M22 5V12M28 5V16','M4 16V11M10 16V6M16 16V3M22 16V6M28 16V11','M3 9H29V16H3ZM8 5L14 9M24 5L18 9','M2 11H8L11 3L16 18L20 11H30','M2 8Q9 1 16 8T30 8M2 14Q9 7 16 14T30 14'];
 function choose(c){
- ink=c;roleUI();eraser=false;$('erase').classList.remove('on');nib();
- [...$('pens').children].forEach((b,i)=>b.classList.toggle('chosen',i===c))
+ ink=c;roleUI();eraser=false;$('erase').setAttribute('aria-pressed',false);$('erase').classList.remove('on');nib();
+ [...$('pens').children].forEach((b,i)=>(b.classList.toggle('chosen',i===c),b.setAttribute('aria-pressed',i===c)))
 }
-names.forEach((n,c)=>{let b=document.createElement('button');b.innerHTML='<i></i>'+n;b.style.setProperty('--ink',colors[c]);b.onclick=()=>{choose(c);if(c===7)say(organTips[organId()]);if(c===10)say("Low cello · high violin · choose a stroke style");if(c===9)say('Gray · steady kick · higher hits harder');if(c===8)say('Low = sparse · High = busy')};$('pens').append(b)});
-$('erase').onclick=()=>{if(eraser)return choose(ink);eraser=true;$('erase').classList.add('on');$('pens').children[ink].classList.remove('chosen');say('Touch a stroke to erase it')};
+names.forEach((n,c)=>{let b=document.createElement('button');b.innerHTML='<i><svg aria-hidden=true viewBox="0 0 32 22"><path d="'+penSymbols[c]+'"></path></svg></i>'+n;b.style.setProperty('--ink',colors[c]);b.onclick=()=>{choose(c);if(c===7)say(organTips[organId()]);if(c===10)say("Low cello · high violin · choose a stroke style");if(c===9)say('Gray · steady kick · higher hits harder');if(c===8)say('Low = sparse · High = busy')};$('pens').append(b)});
+$('erase').onclick=()=>{if(eraser)return choose(ink);eraser=true;$('pens').children[ink].setAttribute('aria-pressed',false);$('erase').setAttribute('aria-pressed',true);$('erase').classList.add('on');$('pens').children[ink].classList.remove('chosen');say('Touch a stroke to erase it')};
 $('width').onclick=()=>{size=(size+1)%4;choose(ink)};
 function path(l){
  let p=l.p,X=art.width/1000,Y=art.height/1000;
@@ -2153,7 +2277,7 @@ function halt(){
  if(window.Device)Device.awake(false);
  if(ink===8)$('role').textContent='↓ Sparse · Busy ↑';
  $('listen').textContent='Play';generation++;running=false;muted=dipped=false;transportUI();clearInterval(timer);cancelAnimationFrame(frame);marks=[];
- fx.clearRect(0,0,ov.width,ov.height);$('play').textContent='▷ Play';
+ fx.clearRect(0,0,ov.width,ov.height);$('play').classList.remove('playing');$('play').textContent='▷ Play';
  releaseOutput();$('mixState').textContent='';$('repair').hidden=true;$('health').textContent='';$('resume').hidden=true
 }
 function master(input,comp,dest){
@@ -2181,7 +2305,7 @@ $('repair').onclick=()=>{
  start(loop)
 };
 async function start(loop=0){
- $('listen').textContent='Stop';playingGenre=doc.genre;let id=++generation;running=true;transportUI();$('play').textContent='■ Stop';
+ $('listen').textContent='Stop';playingGenre=doc.genre;let id=++generation;running=true;transportUI();$('play').classList.add('playing');$('play').textContent='■ Stop';
  try{
  if(nativeRadio)syncService();else if(window.Device)Device.awake(true);
  await unlock();if(id!==generation)return;
