@@ -98,9 +98,12 @@ dialog p{line-height:1.5}#toast{position:absolute;bottom:12px;left:50%;transform
 <div hidden id=exitNotice>Tap the artwork to return</div><button hidden id=resume>Tap to start audio</button>
 <dialog id=station><header><h1>Radio</h1><button class=push id=done>Done</button></header>
 <label>Infinite radio<input id=radio type=checkbox></label>
-<p id=status></p><p>Keep the key and your drawing. Every four bars, the arrangement changes. Radio takes over from Evolve while enabled.</p>
+<p id=status></p><p>Each version plays twice. Radio remixes the next eight bars in the same key and takes over from Evolve.</p>
 <label>Stream mix<select id=scene><option>Studio</option><option>Just chatting</option><option>Cozy gaming</option><option>BRB</option></select></label>
 <label>Backdrop<select id=background><option>Paper</option><option>Transparent</option><option>Midnight</option></select></label>
+<details id=pair><summary>Second drawing · optional</summary>
+<p>Pin a drawing, then open or draw another. In clean view and OBS they alternate every four loops using the current genre and mix. The pin stays on this device until cleared.</p>
+<button id=pin>Pin current drawing</button><button id=unpin>Clear pin</button><p id=pairInfo></p></details>
 <button id=showStage>Play clean view</button><button id=saveScene>Export OBS source · HTML</button>
 <p>Tap the artwork to leave clean view. Export saves a standalone snapshot with sound. In OBS, add a Browser Source, choose Local file and select the HTML. Use Interact to start audio if prompted. Export again after edits.</p></dialog>
 <dialog id=mixer><header><h1>Quiet radio</h1><button class=push id=mixDone>Done</button></header>
@@ -173,8 +176,12 @@ function roleUI(){
   row.textContent=n+' · '+(b?b.roles[c]:'Classic')+(b?'\n'+(c===9?(['Analog','Piston','Break','Digital','Felt'][doc.genre]):c===8?kits[doc.genre]:patches[doc.genre][c][0]):'');$('roles').append(row)
  })
 }
+function progression(options,a,b){
+ // First pair matches the sketch. Rotate to another compatible progression each pair.
+ return options[(Math.floor(random(a,b)*options.length)+pass)%options.length]
+}
 function chord(k){
- const b=band(),scale=[0,2,3,5,7,8,10],degree=pick(b.changes,51+(pass?Math.floor(pass/2):0),doc.genre)[k>>4];
+ const b=band(),scale=[0,2,3,5,7,8,10],degree=progression(b.changes,51,doc.genre)[k>>4];
  let root=b.root+pick([-2,0,2],52,doc.genre);
  return (doc.genre===4?[0,2,4,6]:doc.genre===3?[0,2,4,8]:[0,2,4]).map(n=>root+scale[(degree+n)%7]+12*Math.floor((degree+n)/7))
 }
@@ -225,10 +232,40 @@ const levelsByScene=[
  [.85,.81,.77,.65,.85,.77,.92,.88,.65,.72,.93],
  [1,1,.96,.95,1,.91,1,1,.95,.96,1]
 ];
-let pass=0,clean=false;
+let pass=0,clean=false,pin=null,second=false,pairReady=false;
+function syncPair(){
+ pairReady=!!(pin&&doc.radio&&JSON.stringify(pin)!==JSON.stringify(doc.lines));
+ $('pair').hidden=!doc.radio;
+ $('unpin').hidden=!pin;
+ $('pairInfo').textContent=!pin?'No drawing pinned.':pairReady?'Two drawings ready · four loops each':'Pinned. Open or draw another sketch.'
+}
+$('pin').onclick=()=>{
+ if(!readyArt())return;
+ const snapshot=doc.lines.map(({c,w,p,style})=>({c,w,p,style}));
+ try{localStorage.radioPin=JSON.stringify(snapshot)}
+ catch{$('pairInfo').textContent='Storage full. Could not pin.';return}
+ pin=snapshot;syncPair()
+};
+$('unpin').onclick=()=>{
+ try{localStorage.removeItem('radioPin')}catch{$('pairInfo').textContent='Could not clear pin.';return}
+ pin=null;syncPair()
+};
+function switchDrawing(usePin){
+ if(second===usePin)return;
+ second=usePin;
+ paint();
+ if(clean&&art.animate)art.animate([{opacity:.15},{opacity:1}],{duration:650})
+}
+function radioBoundary(t){
+ radioStep(cycleStep);
+ if(cycleStep%64===0){
+  switchDrawing(!!(clean&&pairReady&&doc.radio&&pass%4>=2));
+  if(t>=audio.currentTime-.04)radioMix(t)
+ }
+}
 function radioStep(total){
- pass=doc.radio?Math.floor(total/64):0;
- phase=band()&&(doc.radio||doc.evolve!==false)?Math.floor(total/64)%4:0
+ pass=doc.radio?Math.floor(total/128):0;
+ phase=band()?(doc.radio?pass%4:doc.evolve!==false?Math.floor(total/64)%4:0):0
 }
 function variant(tag,n=pass){
  return Math.floor(random(tag+1900,n+2000)*65536)
@@ -248,6 +285,7 @@ function radioMix(t){
 }
 const station=$('station');
 function stationUI(){
+ syncPair();
  $('radio').checked=!!doc.radio;
  $('scene').selectedIndex=doc.scene||0;
  $('scene').disabled=!doc.radio;
@@ -256,15 +294,15 @@ function stationUI(){
  $('radioBtn').textContent=doc.radio?'∞ Radio':'Radio';
  $('evolve').disabled=!!doc.radio;
  $('evolve').parentNode.title=doc.radio?'Radio controls variations while enabled':'';
- $('status').textContent=doc.radio?presets[doc.scene||0]+' · Continuous arrangement':'Sketch loop · Original timing'
+ $('status').textContent=doc.radio?presets[doc.scene||0]+' · Remix every 2 loops':'Sketch loop · Original timing'
 }
 $('radioBtn').onclick=()=>{stationUI();station.showModal()};
 $('done').onclick=()=>station.close();
-$('radio').onchange=e=>{commit({...doc,radio:e.target.checked});if(!doc.radio)pass=0};
+$('radio').onchange=e=>{commit({...doc,radio:e.target.checked});if(running){halt();start()}};
 $('scene').onchange=e=>commit({...doc,scene:e.target.selectedIndex});
 $('background').onchange=e=>commit({...doc,background:e.target.selectedIndex});
 function stage(on){
- clean=on;
+ clean=on;if(!on)switchDrawing(false);
  document.body.classList.toggle('stage',on);
  document.body.classList.toggle('clear',on&&doc.background===1);
  document.body.classList.toggle('night',on&&doc.background===2);
@@ -303,12 +341,14 @@ function packageScene(){
  let data={};
  for(let key of ['format','seed','feel','genre','calm','levels','organ','evolve','fx','radio','scene','background'])data[key]=doc[key];
  data.lines=doc.lines.map(({c,w,p,style})=>({c,w,p,style}));
+ if(pairReady)data.pin=pin;
  const packed=btoa(JSON.stringify(data));
  return packed
 }
 $('saveScene').onclick=()=>{
  if(!readyArt())return;
  const packed=packageScene();
+ if(packed.length>699048){$('status').textContent='Scene too large. Clear the pin or simplify the sketch.';return}
  if(window.Device){Device.scene(packed);return}
  let source=template.replace('data-show=""','data-show="'+packed+'"');
  let a=document.createElement('a');a.download='Reedloop-Station.html';
@@ -550,6 +590,11 @@ function parse(s){
 }
 let doc=example(),past=[],future=[],ink=0,size=1,eraser=false,drag=null,notice;
 if(embedded)doc=parse(atob(embedded));else try{doc=parse(localStorage.vibe)}catch{}
+try{
+ let lines=embedded?doc.pin:JSON.parse(localStorage.radioPin||'null');
+ if(lines?.length)pin=parse(JSON.stringify({...blank(),lines})).lines
+}catch{}
+delete doc.pin;
 function say(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(notice);notice=setTimeout(()=>$('toast').hidden=true,2100)}
 function amount(v){
  $('percent').textContent=v+'%';
@@ -617,7 +662,7 @@ function scan({c,p,style=0},id){
 }
 function paint(){
  ctx.clearRect(0,0,art.width,art.height);stringColumns=Array.from({length:64},()=>[]);score=Array.from({length:64},()=>[]);
- let lines=drag?drag.lines:doc.lines;
+ let lines=second?pin:drag?drag.lines:doc.lines;
  lines.forEach((l,id)=>{path(l);ctx.stroke();scan(l,id)})
  $('hint').hidden=!!lines.length
 }
@@ -683,7 +728,7 @@ const motifs=[[0,1,2,1,0,-1,1,2],[0,2,1,-1,0,1,2,0],[0,-1,0,2,1,0,-1,0],[0,1,-1,
 function phrase(c,k,y){
  if(band())return voicing(c,k,y);
  let bar=k>>4,j=k%16,high=1-y/1000;
- let chord=pick([[0,-2,-3,-1],[0,-3,-2,-1],[0,3,1,-1],[0,-1,-3,-2]],99,33+Math.floor(pass/2))[bar];
+ let chord=progression([[0,-2,-3,-1],[0,-3,-2,-1],[0,3,1,-1],[0,-1,-3,-2]],99,33)[bar];
  let root=pick([48,50,53,55,57],99,44),scale=[0,2,4,7,9];
  let pattern=pick(motifs,c+pass*13,Math.floor(high*4)),n=pattern[Math.floor(j/2)];
  let degree=Math.round(high*8)+n+chord;
@@ -1381,8 +1426,7 @@ function tick(){
  if(next<audio.currentTime-1)next=audio.currentTime+.02;
  while(next<audio.currentTime+.18){
  let b=15/tempo();if(band())b*=1+(step%2?-1:1)*band().swing;
- radioStep(cycleStep);
- if(cycleStep%64===0&&next>=audio.currentTime-.04)radioMix(next);
+ radioBoundary(next);
  if(next>=audio.currentTime-.04)schedule(step,next,b);
  cycleStep++;
  next+=b;step=(step+1)%64
@@ -1408,7 +1452,7 @@ function animate(){
  frame=requestAnimationFrame(animate)
 }
 function halt(){
- pass=0;ripples=[];lastMark=null;
+ pass=phase=0;switchDrawing(false);ripples=[];lastMark=null;
  if(window.Device)Device.awake(false);
  if(ink===8)$('role').textContent='↓ Sparse · Busy ↑';
  $('listen').textContent='Play';generation++;running=false;clearInterval(timer);cancelAnimationFrame(frame);marks=[];

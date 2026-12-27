@@ -1,4 +1,4 @@
-# Reedloop Vibe 3.0
+# Reedloop Vibe 3.1
 
 An offline musical sketchbook. Open assets/index.html in a modern browser or use the Android app. The Vibe package installs alongside original Reedloop. Its Vibe2 JSON drawings are separate from classic sequencer projects.
 
@@ -62,10 +62,16 @@ Select black Drums. The readout shows complexity while drawing and during playba
 
 ## Streaming in 3.0
 
-Open Radio and enable Infinite radio. Each four-bar pass can vary the arrangement while the drawing and seed stay fixed. Leave Radio off for the previous looping behavior. Studio preserves the starting mix, Just chatting leaves more space for speech, Cozy gaming is a moderate reduction and BRB is close to full level. These are fixed mixes. Reedloop does not listen to the microphone.
+Open Radio and enable Infinite radio. Each pair of four-bar passes shares one arrangement while the drawing and seed stay fixed. Leave Radio off for the previous looping behavior. Studio preserves the starting mix, Just chatting leaves more space for speech, Cozy gaming is a moderate reduction and BRB is close to full level. These are fixed mixes. Reedloop does not listen to the microphone.
 
 Choose Paper, Transparent or Midnight. Play clean view hides the editor until you tap the drawing or press Escape. On Android playback keeps the screen awake and pauses when you leave the app.
 
 Export OBS source saves a standalone HTML snapshot with the drawing, engine and sounds. Copy it to the streaming computer and select it as a local file in an OBS Browser Source. Use Interact if the browser asks you to start audio. Check audio routing and levels in a short recording before going live. Re-export after changing a drawing. The HTML includes the drawing data, so share it only if you want others to have a copy.
 
 Run test_stream.py with Playwright and CHROME set to a Chromium executable. Set DEMO to an output HTML path to keep the test scene. Browser tests exercise both export formats. Test the Android system file picker and OBS audio capture separately on the target devices.
+
+## Paired remixes in 3.1
+
+Infinite Radio plays the same musical decisions for two four-bar loops, then changes interpretation at loops 3, 5, 7 and onward. Key and tempo stay fixed. Natural sample alternation and effect tails can still differ between repeats. Sparse single-instrument sketches can sound similar across remixes.
+
+For a second drawing, enable Infinite radio, expand Second drawing, and pin the current artwork. Return to the editor and open another drawing or start a new one. Enable Radio again if the loaded project has it turned off. In clean view and OBS the current drawing plays for four loops, followed by four loops of the pin. Both use the current project’s sound settings and share a continuous audio clock. Returning to the editor restores the current artwork. Clear pin removes the locally stored copy. Ordinary JSON saves contain only the current drawing. OBS snapshots include both, subject to the combined 512 KiB project limit.
