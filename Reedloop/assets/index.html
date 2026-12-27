@@ -305,7 +305,7 @@ body.focus:not(.stage) main{display:flex;gap:5px;padding:6px}
 <label class=row>Auto mix<select id=balance class=push><option>Manual</option><option>Balanced</option><option>Voice space</option></select></label>
 <p id=mixInfo></p><p id=mixState></p>
 <p>Kick includes bass drums in black grooves.</p>
-<label class=row><input type=checkbox id=smooth> Smooth playback · lighter effects</label>
+<label class=row><input type=checkbox id=smooth> Smooth playback · lower CPU, more buffering</label>
 <div id=faders></div><label class=row><input type=checkbox id=calm>Sparser fills and softer strikes</label>
 <div class=row><button id=listen>Play</button><button id=resetMix>Reset mix</button></div></dialog>
 <dialog id=help><header><h1>Sketchbook</h1><button class=push id=close>Done</button></header>
@@ -1248,10 +1248,16 @@ $('smooth').checked=smooth;
 $('smooth').onchange=e=>{
  smooth=e.target.checked;resizePaper();
  try{localStorage.smoothPlayback=smooth?'1':'0'}catch{}
- if(running){const loop=Math.floor(Math.max(0,cycleStep-1)/64);halt();start(loop)}
+ const restart=running,loop=Math.floor(Math.max(0,cycleStep-1)/64);
+ if(restart)halt();
+ if(audio){audio.close().catch(()=>{});audio=liveBus=kitBuffers=null}
+ if(restart)start(loop)
 };
 async function unlock(){
- audio=audio||new AudioContext({latencyHint:'balanced'});
+ if(!audio){
+  try{audio=new AudioContext(smooth?{latencyHint:'playback',sampleRate:32000}:{latencyHint:'balanced'})}
+  catch{audio=new AudioContext()}
+ }
  const ready=audio.resume();
  if(!kitBuffers||modeled!==!!doc.synth){
   modeled=!!doc.synth;
@@ -1484,12 +1490,16 @@ function mixPlan(k){
   return {gain:10**(db/20),hz,eq}
  })}
 }
+// Skip identical targets on long-lived mixer nodes.
 function balanceBeat(k,t){
  const graph=mixGraphs.get(bus);
  if(!graph)return;
  const plan=mixPlan(k-k%4);
  graph.lines.forEach((line,i)=>{
   const target=plan.settings[i];
+  const last=line.lastSetting;
+  if(last&&last.gain===target.gain&&last.hz===target.hz&&last.eq===target.eq)return;
+  line.lastSetting=target;
   const tau=15/tempo();
   line.balance.gain.setTargetAtTime(target.gain,t,tau);
   line.highpass.frequency.setTargetAtTime(target.hz,t,tau);
@@ -1544,6 +1554,16 @@ function smoothComp(threshold,ratio,attack,release){
  comp.attack.value=attack;comp.release.value=release;return comp
 }
 function space(dest){
+ // A pair of diffuse early reflections instead of continuous convolution on phones.
+ if(smooth){
+  const send=filter(270,'highpass');
+  for(const side of [-1,1]){
+   const tap=audio.createDelay(.1);
+   tap.delayTime.value=side<0?.031:.053;
+   send.connect(tap).connect(filter(3800)).connect(pan(side*.72)).connect(gain(.13)).connect(dest)
+  }
+  return send
+ }
  const reverb=audio.createConvolver(),g=doc.genre,sr=audio.sampleRate;
  if(!roomBuffers.has(audio))roomBuffers.set(audio,[]);
  let table=roomBuffers.get(audio),roomKey=g+(smooth?6:0);
@@ -1700,7 +1720,7 @@ function voice(c,m,t,b,g,gate,brightness=.55){
  if(genre===0&&c===4)opening=520+brightness*1590;
  if(genre===4&&c===6)opening=3100;
  const out=strip(c);
- if(!smooth||score[clockSlot].filter(Boolean).length<4||c===0||c===2)details(c,hz,t,len,peak,brightness,out,genre);
+ if(!smooth||score[clockSlot].filter(Boolean).length<4)details(c,hz,t,len,peak,brightness,out,genre);
  if(c===3)opening*=.81;
  if(c===1)opening*=.91;
  f.Q.value=Math.min(q,5.5);f.frequency.setValueAtTime(opening,t);
@@ -1731,7 +1751,7 @@ function voice(c,m,t,b,g,gate,brightness=.55){
    index.gain.setValueAtTime(hz*(.22+.51*brightness),t);index.gain.exponentialRampToValueAtTime(.1,t+Math.min(.33,len));
    tine.connect(index).connect(o.frequency);tine.start(t);tine.stop(t+len)
   }
-  if((genre===0&&c===3||c===0||c===1)&&len>.17){
+  if((!smooth||!i)&&(genre===0&&c===3||c===0||c===1)&&len>.17){
    let lfo=audio.createOscillator(),depth=gain(0);lfo.frequency.value=genre===0?5.1:4.4;
    depth.gain.setValueAtTime(0,t+.08);depth.gain.linearRampToValueAtTime(c===0?10:c===1?6:9,t+len*.85);
    lfo.connect(depth).connect(o.detune);lfo.start(t);lfo.stop(t+len)
@@ -1892,7 +1912,7 @@ function sectionPart(s,k,t){
   end++
  }
  let duration=0;for(let i=k;i<end;i++)duration+=tickLength(i);
- const count=Math.min(smooth?5:Infinity,stringColumns[k].length),dense=activeCount(k);
+ const count=Math.min(smooth?3:Infinity,stringColumns[k].length),dense=activeCount(k);
  let level=.29*Math.min(1,Math.sqrt(3/Math.max(1,dense)))/Math.sqrt(count);
  if(phase===2)level*=.82;
  playStrings(k,1-mid(s)/1000,t,duration,mode,level,prev?before:null,count>1);
@@ -2146,9 +2166,9 @@ function playColumn(k,t,b){
    if(!organPart(k,y,t))return
   }else if(c===10){
    let section=stringColumns[k];
-   if(smooth&&section.length>5){
-    for(let j=0;j<5;j++){
-     const s=section[Math.round(j*(section.length-1)/4)];
+   if(smooth&&section.length>3){
+    for(let j=0;j<3;j++){
+     const s=section[Math.round(j*(section.length-1)/2)];
      if(sectionPart(s,k,t))dots.push([10,mid(s)])
     }
    }else for(let s of section)if(sectionPart(s,k,t))dots.push([10,mid(s)]);
@@ -2204,7 +2224,7 @@ function checkOutput(){
  }
  $('resume').hidden=true;
  if(now<m.check)return;
- m.check=now+.052;
+ m.check=now+(smooth?.085:.052);
  m.meter.getFloatTimeDomainData(m.data);
  let sounding=m.data.some(x=>Math.abs(x)>.000001);
  if(sounding)m.quiet=0;
@@ -2222,19 +2242,35 @@ function checkOutput(){
  
  if(station.open&&now>=(m.lastUI||0)){
   m.lastUI=now+.4;memoryUI();
-  $('health').textContent='Loop '+(1+Math.floor(cycleStep/64))+' · '+(sounding?'Audio active':'Quiet')+' · Restarts '+rebuilds+' · Skips '+skipped+' · Late '+lateBlocks
+  $('health').textContent='Loop '+(1+Math.floor(cycleStep/64))+' · '+(sounding?'Audio active':'Quiet')+' · Restarts '+rebuilds+' · Skips '+skipped+' · Late '+lateBlocks+' · Missed steps '+missed+' · '+audio.sampleRate/1000+' kHz'
  }
 }
 
-let lateBlocks=0,lastDraw=-1;
+let lateBlocks=0,lastDraw=-1,missed=0;
+// Advance in pairs (one long and one short step) even after a very long sleep.
+function recoverClock(deadline){
+ if(next>=deadline)return;
+ lateBlocks++;
+ const pair=30/tempo(),pairs=Math.floor((deadline-next)/pair);
+ let count=2*pairs;
+ next+=pairs*pair;
+ while(next<deadline){next+=tickLength((step+count)%64);count++}
+ const crossed=Math.floor((cycleStep+count)/64)!==Math.floor(cycleStep/64);
+ missed+=count;cycleStep+=count;step=(step+count)%64;
+ if(crossed&&cycleStep%64){
+  radioStep(cycleStep);
+  switchDrawing(!!(clean&&pairReady&&doc.radio&&pass%4>=2));
+  radioMix(next)
+ }
+}
 function tick(){
  if(!running||!bus||mediaPaused)return;
  const now=audio.currentTime;
- // After a stall keep the next note and re-anchor once, never play a burst of overdue notes.
- if(next<now+.012){lateBlocks++;next=now+.032}
- const horizon=now+(doc.radio ? .44 : .29);
+ // Never change the tempo to replay expired notes.
+ recoverClock(now+.012);
+ const horizon=now+(smooth?(doc.radio?.72:.55):(doc.radio?.48:.36));
  while(next<horizon){
- let b=15/tempo();if(band())b*=1+(step%2?-1:1)*band().swing;
+ let b=tickLength(step);
  radioBoundary(next);
   try{schedule(step,next,b)}
   catch(e){
@@ -2250,7 +2286,7 @@ function tick(){
 function animate(){
  if(!running)return;
  let now=audio.currentTime;
- if(smooth&&now-lastDraw<.031){frame=requestAnimationFrame(animate);return}
+ if(smooth&&now-lastDraw<.04){frame=requestAnimationFrame(animate);return}
  lastDraw=now;
  while(marks.length>1&&marks[1].t<=now)marks.shift();
  let m=marks[0],W=ov.width,H=ov.height;
@@ -2310,7 +2346,7 @@ async function start(loop=0){
  if(nativeRadio)syncService();else if(window.Device)Device.awake(true);
  await unlock();if(id!==generation)return;
  audioHint();
- lastDraw=-1;lateBlocks=rebuilds=skipped=0;lastRepair=-Infinity;lastResume=performance.now();
+ lastDraw=-1;lateBlocks=missed=rebuilds=skipped=0;lastRepair=-Infinity;lastResume=performance.now();
  connectOutput();
  cycleStep=doc.radio?loop*64:0;phase=pass=0;step=doc.radio?0:Math.max(0,score.findIndex(s=>s.some(Boolean)));next=audio.currentTime+.095;tick();timer=setInterval(tick,24);animate()
  }catch{halt();say('Audio unavailable. Tap Play again.')}

@@ -1,4 +1,4 @@
-# Reedloop Vibe 4.0
+# Reedloop Vibe 4.0.1
 
 An offline musical sketchbook. Open assets/index.html in a modern browser or use the Android app. The Vibe package installs alongside original Reedloop. Its Vibe2 JSON drawings are separate from classic sequencer projects.
 
@@ -86,9 +86,9 @@ Use CHROME with test_radio.py for a real-time six-genre check and test_repair.py
 
 ## Smooth playback in 3.1.2
 
-Mix → Smooth playback defaults on in Android. This device preference shortens the room response, removes a parallel drum reverb, limits overlapping string strokes to five per column and reduces extra synth partials on busy beats. The display also draws less frequently. Turn it off for the full effects. OBS snapshots and browser sessions start with full effects by default.
+Mix → Smooth playback defaults on in Android. This device preference uses two early reflections for room ambience, removes a parallel drum reverb, limits overlapping string strokes to three per column and reduces extra synth partials on busy beats. The display also draws less frequently. Turn it off for the full effects. OBS snapshots and browser sessions start with full effects by default.
 
-Radio schedules up to 440 ms ahead. A delay longer than the buffer can still be audible. The Late counter records clock adjustments. The master leaves more headroom and softens loud peaks. Overall playback is quieter.
+Radio schedules up to 720 ms in Smooth playback or 480 ms in full quality ahead. A delay longer than the buffer can still be audible. The Late counter records clock adjustments. The master leaves more headroom and softens loud peaks. Overall playback is quieter.
 
 Run test_stability.py with CHROME set to Chromium to exercise a 265 ms scheduling stall and render eleven simultaneous colors at maximum fader levels across all six genres.
 
@@ -153,3 +153,11 @@ Run python test_fidelity.py with Playwright and Chromium to check isolated drum,
 The editor uses a dark surround, lightly dotted paper, and a unique waveform symbol for each marker. The color and name still identify the same instrument. Tap the corner brackets beside the pen size to expand the canvas. The current marker, undo, redo, eraser, width, transport and tempo stay available. Tap the brackets again to restore the palette. Wide screens move the tools beside the paper. Radio stage and OBS retain clean output. The audio engine and saved drawing format remain unchanged.
 
 Run python test_layout.py with Playwright and Chromium to check the editor at ten viewport sizes. Set CHROME to override the browser executable.
+
+## 4.0.1 • Playback timing
+
+The scheduler keeps the original audio clock grid after a delayed callback. If a stall exceeds the buffer, elapsed steps are omitted so the next beat remains in time. Late counts recoveries and Missed steps counts omitted columns. Skips counts scheduling exceptions. Check these counters in Radio during playback.
+
+Smooth playback requests a 32 kHz context with playback buffering, falling back to the browser default if unsupported. The longer queue can delay edits slightly. Turn it off under Mix for the original sound quality. Changing this option recreates the audio context.
+
+Run test_clock.py to simulate an hour of delayed callbacks per genre and mode, then monitor one minute of live DnB Radio. Set BLOCKS to the number of ten-second intervals for longer runs. The clock test checks scheduling against the audio context. It cannot detect glitches at the phone speaker or Bluetooth output.
