@@ -1,4 +1,4 @@
-# Reedloop Vibe 3.7
+# Reedloop Vibe 3.8
 
 An offline musical sketchbook. Open assets/index.html in a modern browser or use the Android app. The Vibe package installs alongside original Reedloop. Its Vibe2 JSON drawings are separate from classic sequencer projects.
 
@@ -135,3 +135,9 @@ Open Radio and enable Radio playback. Musical memory starts on and can be turned
 The switch travels with saved projects and OBS exports. This version also fixes stroke height handling for organ movement and the drum density label.
 
 Run python test_memory.py with Playwright and Chromium to check 18 loops per genre. Set CHROME to override the Chromium executable. Run python demo_memory.py with ffmpeg installed to export a Trip Hop OBS scene and a 30-second comparison of the first two bars of loops 1, 3, 5, 7 and 9. Set DEMO_DIR to an existing output folder if desired.
+
+## 3.8 • Expressive strokes
+
+In FX + Roles (Roles in Classic), toggle Expressive strokes. New sketches start enabled unless explicitly disabled. Older sketches without the option keep their previous sound until enabled. OBS exports include the switch.
+
+Flute, reed, glass, buzz, bell and keys respond to local slope, bends, short marks and pen lifts. Try an arch beside a few dots. A rising stroke brightens the sound, a sharp reversal emphasizes a note, and separate short marks shorten its sustain. These gestures follow the horizontal playback grid. Same-color overlaps skip ambiguous accents. Drums retain vertical complexity and gray keeps its pulse. Run python test_gesture.py with Chromium and Playwright.

@@ -192,7 +192,8 @@ dialog p{line-height:1.5}#toast{position:absolute;bottom:12px;left:50%;transform
 <div id=faders></div><label class=row><input type=checkbox id=calm>Sparser fills and softer strikes</label>
 <div class=row><button id=listen>Play</button><button id=resetMix>Reset mix</button></div></dialog>
 <dialog id=help><header><h1>Sketchbook</h1><button class=push id=close>Done</button></header>
-<section id=panel><strong id=titleFx></strong><p id=description></p><label class=row>FX <input id=depth type=range min=0 max=100><b id=percent></b></label></section><div id=story><label class=row><input type=checkbox id=evolve> Evolve over four passes</label><p id=tip></p></div><div id=roles></div><p>Switch genres to hear the same picture with new parts. Each color follows a shared chord progression. Draw higher for brighter tones or busier drums.</p><p>Draw from anywhere. Play scans left to right. Stack colors for harmony or leave space for silence. The dot changes marker size. The eraser removes whole strokes.</p>
+<section id=panel><strong id=titleFx></strong><p id=description></p><label class=row>FX <input id=depth type=range min=0 max=100><b id=percent></b></label></section><label class=row><input type=checkbox id=gesture> Expressive strokes</label>
+<p>On flute, reed, glass, buzz, bell and keys, draw long lines for flowing notes. Bend upward to brighten, turn sharply for emphasis, or lift the pen for short accents.</p><div id=story><label class=row><input type=checkbox id=evolve> Evolve over four passes</label><p id=tip></p></div><div id=roles></div><p>Switch genres to hear the same picture with new parts. Each color follows a shared chord progression. Draw higher for brighter tones or busier drums.</p><p>Draw from anywhere. Play scans left to right. Stack colors for harmony or leave space for silence. The dot changes marker size. The eraser removes whole strokes.</p>
 <p>Choose the brown Organ marker to change its sound for the whole drawing. Auto follows the genre. Original restores the earlier organ.</p><p>Use burgundy Strings for cello at the bottom and violin at the top. Choose Auto for the genre's playing style or pick Bow, Pluck or Stab for the next stroke. Layer up to three string lines at once.</p>
 <p>Draw gray for a steady kick on each beat. Higher gray strokes hit harder. A gray dot adds a single kick. Gray replaces the kick under overlapping black ink. Black alone plays a full kit. Black controls complexity. Draw along the bottom for two hits per bar, rise through the middle for a groove, and use the top for fast fills. A slope changes the rhythm as it plays. Tap Remix for new phrases. Undo brings the last take back.</p>
 <p>Drift, Groove and Rush set the pace. Evolve cycles through a theme, variation, breakdown and return. Turn it off for a fixed loop. Your last sketch saves on this device. Export a copy to keep more.</p>
@@ -660,7 +661,7 @@ function audioHint(){
 function packageScene(){
  // Allow only numeric drawing data and editor settings in the exported source.
  let data={};
- for(let key of ['format','seed','feel','genre','calm','memory','synth','balance','levels','organ','evolve','fx','radio','scene','background'])data[key]=doc[key];
+ for(let key of ['format','seed','feel','genre','calm','gesture','memory','synth','balance','levels','organ','evolve','fx','radio','scene','background'])data[key]=doc[key];
  data.lines=doc.lines.map(({c,w,p,style})=>({c,w,p,style}));
  if(pairReady)data.pin=pin;
  const packed=btoa(JSON.stringify(data));
@@ -851,7 +852,8 @@ function arrange(c,k,y,t,b,start){
  let mask=maskFor(c,k),on=has(mask,j);
  let prev=score[k-1]?.[c],fresh=!prev;
  if(role==='Rolling'&&j%4===0&&score[k+1]?.[c])return false;
- if(!on&&!fresh&&!(start&&['Lead','Arpeggio','Glitch'].includes(role)))return false;
+ const gesture=gestureAt(c,k);
+ if(!on&&!fresh&&!gesture?.detached&&!(gesture?.turn>.6&&j%4===0)&&!(start&&['Lead','Arpeggio','Glitch'].includes(role)))return false;
  let count=activeCount(k);
  let volume=(.94+.1*random(c,k))*Math.sqrt(3/Math.max(3,count));
  if(c===4)volume=doc.genre===1?[.75,.77,1,.92][j%4]:.96;
@@ -880,7 +882,7 @@ function arrange(c,k,y,t,b,start){
  return true
 }
 
-const blank=()=>({format:'Vibe2',seed:seed(),genre:0,feel:1,lines:[]});
+const blank=()=>({format:'Vibe2',gesture:true,seed:seed(),genre:0,feel:1,lines:[]});
 function example(){
  let d=blank();d.seed=4210;
  const line=(c,w,...p)=>d.lines.push({c,w,p:p.map(Math.round)});
@@ -908,6 +910,7 @@ function parse(s){
  if(s.length>524288)throw Error();
  let d=JSON.parse(s);
  if(d.radio!==undefined&&typeof d.radio!=='boolean'||d.scene!==undefined&&![0,1,2,3,4,5].includes(d.scene)||d.background!==undefined&&![0,1,2].includes(d.background))throw Error();
+ if(d.gesture!==undefined&&typeof d.gesture!=='boolean')throw Error();
  if(d.memory!==undefined&&typeof d.memory!=='boolean')throw Error();
  if(d.synth!==undefined&&typeof d.synth!=='boolean')throw Error();
  if(d.balance!==undefined&&![0,1,2].includes(d.balance))throw Error();
@@ -935,7 +938,9 @@ $('depth').oninput=e=>amount(+e.target.value);
 $('depth').onchange=e=>{
  let fx=(doc.fx||Array(5).fill(75)).slice();fx[doc.genre]=+e.target.value;commit({...doc,fx})
 };
+$('gesture').onchange=e=>commit({...doc,gesture:e.target.checked});
 function update(){
+ $('gesture').checked=doc.gesture===true;
  stationUI();
  if(mediaPaused&&!backgroundEnabled())halt();
  if(running)syncService();
@@ -954,10 +959,10 @@ function commit(d){
 function restoreProject(str){try{let d=parse(str);halt();commit(d)}catch{say('Choose a Reedloop Vibe project')}}
 $('undo').onclick=()=>{if(past.length){future.push(doc);doc=past.pop();update()}};
 $('redo').onclick=()=>{if(future.length){past.push(doc);doc=future.pop();update()}};
-$('new').onclick=()=>{halt();choose(ink);commit({...blank(),genre:doc.genre,feel:doc.feel,fx:doc.fx,evolve:doc.evolve,organ:doc.organ,levels:doc.levels,calm:doc.calm,memory:doc.memory,synth:doc.synth,balance:doc.balance,radio:doc.radio,scene:doc.scene,background:doc.background})};
+$('new').onclick=()=>{halt();choose(ink);commit({...blank(),genre:doc.genre,feel:doc.feel,fx:doc.fx,evolve:doc.evolve,organ:doc.organ,levels:doc.levels,calm:doc.calm,gesture:doc.gesture!==false,memory:doc.memory,synth:doc.synth,balance:doc.balance,radio:doc.radio,scene:doc.scene,background:doc.background})};
 $('guide').onclick=$('menu').onclick=()=>$('help').showModal();
 $('close').onclick=()=>$('help').close();
-$('demo').onclick=()=>{$('help').close();halt();commit({...example(),genre:doc.genre,fx:doc.fx,evolve:doc.evolve,organ:doc.organ,levels:doc.levels,calm:doc.calm,memory:doc.memory,synth:doc.synth,balance:doc.balance,radio:doc.radio,scene:doc.scene,background:doc.background})};
+$('demo').onclick=()=>{$('help').close();halt();commit({...example(),genre:doc.genre,fx:doc.fx,evolve:doc.evolve,organ:doc.organ,levels:doc.levels,calm:doc.calm,gesture:doc.gesture!==false,memory:doc.memory,synth:doc.synth,balance:doc.balance,radio:doc.radio,scene:doc.scene,background:doc.background})};
 $('save').onclick=()=>{
  let s=JSON.stringify(doc);if(window.Device)return Device.save(s);
  let a=document.createElement('a');a.download='Reedloop-Vibe.json';a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
@@ -989,7 +994,7 @@ function scan({c,p,style=0},id){
   for(let k=Math.min(63,Math.floor(x));k<=Math.min(63,Math.floor(u));k++){
    let a=u===x?y:y+(v-y)*clamp((k-x)/(u-x)),b=u===x?v:y+(v-y)*clamp((k+1-x)/(u-x));
    if(c===10)scanString(k,a,b,style,id);
-   let r=score[k][c]||(score[k][c]=[1000,0]);r[0]=Math.min(a,b,r[0]);r[1]=Math.max(a,b,r[1])
+   let r=score[k][c]||(score[k][c]=[1000,0]);r.pen=r.pen===undefined||r.pen===id?id:-1;r[0]=Math.min(a,b,r[0]);r[1]=Math.max(a,b,r[1])
   }
  }
 }
@@ -1525,7 +1530,32 @@ function details(c,hz,t,len,level,bright,out,genre){
 }
 
 const waves={s:'sine',a:'sawtooth',w:'square',t:'triangle'};
+// Derive articulation from fixed score bins so touch sampling rate never sets tempo.
+// Where same-color paths overlap, avoid inferring a turn between unrelated strokes.
+function gestureAt(c,k){
+ if(!doc.gesture||![0,1,2,3,5,6].includes(c))return null;
+ const here=score[k]?.[c];
+ if(!here||!(here.pen>=0))return null;
+ const same=i=>score[i]?.[c]?.pen===here.pen;
+ let left=k,right=k;
+ while(left>0&&left>k-3&&same(left-1))left--;
+ while(right<63&&right<k+15&&same(right+1))right++;
+ const rise=(a,b)=>(mid(score[a][c])-mid(score[b][c]))/Math.max(1,b-a);
+ const near=Math.min(right,k+3),a=rise(left,k),b=rise(k,near);
+ const turn=a*b<0?clamp(Math.min(Math.abs(a),Math.abs(b))/70):0;
+ const slope=Math.tanh(rise(left,near)/60);
+ const detached=left===k,short=right-left<2;
+ const accent=short||detached?1:turn;
+ return {detached,turn,span:right-k+1,gain:.91+.17*accent+.05*slope,
+  light:.21*slope+.13*accent,length:short?.58:1.09-.36*turn}
+}
 function voice(c,m,t,b,g,gate,brightness=.55){
+ const shape=gestureAt(c,clockSlot);
+ if(shape){
+  g*=shape.gain;
+  brightness=clamp(brightness+shape.light);
+  gate=Math.min((gate||2.4)*shape.length,shape.span*.94,16-clockSlot%16)
+ }
  const genre=doc.genre,[,pair,ratio,cents,mix,ms,top,end,sustain,q]=(patches[genre]||classicSounds)[c];
  let hz=440*2**((m-69)/12),len=b*(gate||2.4),attack=Math.min(ms/1000,len*.29);
  let amp=gain(0),f=filter(top),peak=g*[.108,.098,.088,.083,.218,.077,.083,.071][c];
@@ -1962,7 +1992,7 @@ function playColumn(k,t,b){
    if(!arrange(c,k,y,t,b,start))return
   }else{
    let j=k%16,shift=pick([0,0,1,-1],c,55);
-   if(!start&&j!==0&&!rhythms[c].includes((j+shift+16)%16))return;
+   if(!start&&!gestureAt(c,k)?.detached&&j!==0&&!rhythms[c].includes((j+shift+16)%16))return;
    let notes=phrase(c,k,y);
    if(hi-lo>240&&c!==4&&notes.length===1)notes=[phrase(c,k,lo)[0],phrase(c,k,hi)[0]];
    notes.forEach((m,i)=>tone(c,m,t+i*.012,b,(.84+.16*random(c,k))/Math.sqrt(notes.length)))
