@@ -1,4 +1,4 @@
-# Reedloop Vibe 2.4
+# Reedloop Vibe 2.5
 
 An offline musical sketchbook. Open assets/index.html in a modern browser or use the Android app. The Vibe package installs alongside original Reedloop. Its Vibe2 JSON drawings are separate from classic sequencer projects.
 
@@ -37,3 +37,9 @@ Use the gray Kick marker for a quarter-note pulse. Height sets strike strength. 
 The embedded bank holds 72 mono 32 kHz PCM one-shots. There are six instruments (kick, floor tom, rack tom, snare, closed hat and open hat), two kits, three velocity levels and two alternating variants per level. The acoustic-style samples are Sound-generated drum hits with synthesized transients, resonances and filtering. The electronic kit emphasizes modeled envelopes and oscillators. Variants include processed versions of the same source hits. These are not live studio multisamples. The engine applies slight seeded variation to timing, playback rate and level, keeps kicks on the clock and closes open hats on subsequent hat strikes.
 
 Run python test.py for playback, drawing, gray kick isolation, overlap, alternation, phase and mix tests. The app works offline and needs no sample downloads. The signed APK is distributed separately. Build with your own development key. Never commit a signing key.
+
+## Strings in 2.5
+
+Pick the burgundy Strings marker. The selector between redo and the eraser sets the articulation of the next stroke. Auto follows the genre. Bow, Pluck and Stab remain attached to each line when switching genres. Low marks play lower strings, high marks play upper strings. At most the three most recent string strokes in a time column sound together. Export before upgrading if you need a backup. Previous versions cannot import a drawing that uses the new marker.
+
+Auto uses a wide section in Synthwave, slow swells in Psytrance, orchestral stabs in Jungle, syncopated pizzicato in IDM, lyrical octave responses in Trip Hop and a pentatonic ensemble in Classic. Bowed transitions use overlapping releases, short pitch glides and delayed vibrato. The section uses seven isolated Sound-generated notes (five sustained, two plucked), trimmed, pitch-measured and converted to 32 kHz mono PCM. The sustained sounds have crossfaded loop regions. Pitches between samples are transposed. No network or external sample packs are required.

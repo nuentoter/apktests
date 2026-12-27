@@ -33,6 +33,14 @@ with sync_playwright() as pw:
  p.click('#undo')
  assert ev('doc.seed===4210')
  p.click('#new')
+ p.tap('#pens button:nth-child(11)')
+ for i,label in enumerate(['Bow','Pluck','Stab']):
+  p.select_option('#bowStyle',label=label)
+  p.mouse.move(30,180+75*i);p.mouse.down();p.mouse.move(310,180+75*i,steps=16);p.mouse.up()
+ assert ev('parse(localStorage.vibe).lines.map(l=>l.style).join()==="1,2,3"')
+ p.reload()
+ assert ev('stringColumns[25].length===3')
+ p.click('#new')
  p.tap('#pens button:nth-child(9)')
  p.mouse.move(20,145);p.mouse.down();p.mouse.move(338,515,steps=25);p.mouse.up()
  assert ev('doc.lines[0].c===8 && score.filter(s=>s[8]).length>55')
@@ -64,6 +72,21 @@ with sync_playwright() as pw:
  return Array.from({length:16},(_,i)=>a.slice(i*16000,i*16000+4800).reduce((s,x)=>Math.max(s,Math.abs(x)),0))
  }""")
  assert min(solo)>.05 and solo[-1]>solo[0],solo
+ strings=ev("""async()=>{
+ let report=[];
+ for(let mode=1;mode<=3;mode++){
+  doc={...blank(),genre:4,seed:4210,lines:[{c:10,w:12,p:[0,810,500,120,1000,525],style:mode}]};update();
+  audio=new OfflineAudioContext(2,32000*13,32000);bus=audio.createGain();bus.connect(audio.destination);
+  let t=0;
+  for(let i=0;i<64;i++){schedule(i,t,tickLength(i));t+=tickLength(i)}
+  let a=(await audio.startRendering()).getChannelData(0);
+  if(!a.every(Number.isFinite))throw Error('invalid output');
+  report.push(a.reduce((z,x)=>z+x*x,0)/a.length)
+ }
+ return report
+ }""")
+ print('String articulation power',strings)
+ assert min(strings)>.000001 and len(set(strings))==3
  results=ev("""async()=>{
  const old=blank();delete old.genre;
  if(parse(JSON.stringify(old)).genre!==5)throw Error('2.0 migration');
