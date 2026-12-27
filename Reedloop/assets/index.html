@@ -82,7 +82,7 @@ dialog p{line-height:1.5}#toast{position:absolute;bottom:12px;left:50%;transform
 <dialog id=help><header><h1>Sketchbook</h1><button class=push id=close>Done</button></header>
 <section id=panel><strong id=titleFx></strong><p id=description></p><label class=row>FX <input id=depth type=range min=0 max=100><b id=percent></b></label></section><div id=story><label class=row><input type=checkbox id=evolve> Evolve over four passes</label><p id=tip></p></div><div id=roles></div><p>Switch genres to hear the same picture with new parts. Each color follows a shared chord progression. Draw higher for brighter tones or busier drums.</p><p>Draw from anywhere. Play scans left to right. Stack colors for harmony or leave space for silence. The dot changes marker size. The eraser removes whole strokes.</p>
 <p>Choose the brown Organ marker to change its sound for the whole drawing. Auto follows the genre. Original restores the earlier organ.</p><p>Use burgundy Strings for cello at the bottom and violin at the top. Choose Auto for the genre's playing style or pick Bow, Pluck or Stab for the next stroke. Layer up to three string lines at once.</p>
-<p>Draw gray for a steady kick on each beat. Higher gray strokes hit harder. A gray dot adds a single kick. Gray replaces the kick under overlapping black ink. Black alone plays a full kit. Low gives a steady beat, middle adds bounce, high chops into breaks. Tap Remix for new phrases. Undo brings the last take back.</p>
+<p>Draw gray for a steady kick on each beat. Higher gray strokes hit harder. A gray dot adds a single kick. Gray replaces the kick under overlapping black ink. Black alone plays a full kit. Black controls complexity. Draw along the bottom for two hits per bar, rise through the middle for a groove, and use the top for fast fills. A slope changes the rhythm as it plays. Tap Remix for new phrases. Undo brings the last take back.</p>
 <p>Drift, Groove and Rush set the pace. Evolve cycles through a theme, variation, breakdown and return. Turn it off for a fixed loop. Your last sketch saves on this device. Export a copy to keep more.</p>
 <div class=row><button id=save>Export</button><button id=open>Open</button><button id=demo>Example</button></div></dialog>
 <input type=file hidden id=file accept=".json">
@@ -126,7 +126,7 @@ function roleUI(){
  organMenu.options[0].textContent='Auto · '+(doc.genre===0?'Analog':organNames[doc.genre]);$('bowStyle').hidden=ink!==10;
  $('bowStyle').options[0].textContent='Auto · '+stringRoles[doc.genre];
  $('tempo').textContent=tempo()+' BPM';
- $('role').textContent=names[ink]+(b?' · '+b.roles[ink]:'');
+ $('role').textContent=ink===8?'↓ Sparse · Busy ↑':names[ink]+(b?' · '+b.roles[ink]:'');
  $('roles').replaceChildren();
  $('story').hidden=!b;$('evolve').checked=doc.evolve!==false;
  if(b)$('tip').textContent=stories[doc.genre].join(' · ');
@@ -185,13 +185,13 @@ function voicing(c,k,y){
  return [tones[clamp(Math.round(h*(tones.length-2))+offset,tones.length-1)]]
 }
 function has(mask,j){return mask.includes(j.toString(16))}
-function kickAt(k){return has(pick(band().kicks,201,k>>4),k%16)}
+
 // Four passes of the same art. Each phase is deterministic for saved drawings.
 let phase=0,cycleStep=0,playingGenre=-1;
 const stories=[
  ['Night drive','A minor pedal, octave pulses and a slow-opening filter. Draw purple under a blue staircase and add a long brown horizon.'],
  ['Full-on','A short kick leaves three slots for the rolling bass. Pair purple and black, then draw pink zigzags for filter sweeps.'],
- ['Ragga breaks','A locally built drum break gets sliced over half-time sub. Draw black low for a two-step beat, then rise for chops and rolls.'],
+ ['Ragga breaks','A locally built drum break gets sliced over half-time sub. Draw black low for space, then rise for chops and rolls.'],
  ['Clockwork','Five- and seven-step figures drift against the beat. Cross gold and blue lines over a brown pad, then dot in black.'],
  ['Bristol dusk','Late snares, loose hats and electric piano sevenths. Try low purple, short green chords and a single teal arc.']
 ];
@@ -260,60 +260,68 @@ function burst(t,d,hz,v,p=0){
  a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(v,t+.001);a.gain.exponentialRampToValueAtTime(.0001,t+d);
  o.connect(a).connect(pan(p)).connect(strip(8));o.start(t);o.stop(t+d)
 }
+// Ranked events per bar. Higher ink adds voices without moving the anchors.
+// Hex digits identify sixteenths. k kick, s snare, h hat, o open, g ghost, t tom.
+const pockets=[
+ '0k 4s 8k cs 6h eh 2h ah 4k ck 0h 8h 7g bh do ft',
+ '0k 4s 8k ck 4k 2o ao 6o eo cs 3h bh 7h fh 1h 9h',
+ '0k cs 4s ak 6h 2h 7g eh 8h 3g bh 9k dh 1h fo 5h',
+ '0k cs 7k 5s 2h ah dh 3k 8h 6g 1h bt 9h 4h eg fh',
+ '0k 4s cs ak 2h 8h 6k eh 4h ah 7g 0h 6h bh dg fo',
+ '0k 8s 4h ch 6k eh 2h ah 4s cs 7g 0h bh 8h 3h ft'
+].map(s=>s.split(' '));
+const thresholds=[0,0,19,29,38,46,54,60,66,71,75,79,83,87,91,95];
+function complexity(y){return Math.round(clamp(1-y/1000)*100)}
+function densityText(y){
+ let h=complexity(y);
+ return ['Sparse','Light','Groove','Active','Breaks'][h<19?0:h<38?1:h<66?2:h<87?3:4]+' · '+h+'%'
+}
+function drumEvents(k,y,onset){
+ let h=complexity(y),j=k%16,code=j.toString(16),events=[];
+ for(let [rank,part] of pockets[doc.genre].entries()){
+  let threshold=thresholds[rank];
+  if(rank>=5&&rank<15)threshold+=Math.round(2*random(91+rank,(k>>4)+4*phase));
+  if(part[0]===code&&h>=threshold&&!(part[1]==='k'&&grayOwns))events.push(part[1])
+ }
+ // A mark between beats should still sound. A slope never restarts the groove.
+ if(onset&&!events.length&&j!==0)events.push(grayOwns?'h':'k');
+ if(onset&&j===0&&grayOwns&&!score[k+1]?.[8])events.push('h');
+ if(h>=87&&k%32===15)events.push('roll');
+ return events
+}
 function groove(k,y,t,b,onset){
- let g=doc.genre,d=band(),j=k%16,h=1-y/1000,bar=k>>4,fill=bar===3&&j>=12;
- let kick=kickAt(k),sn=has(d.sn,j),lift=phase===3?.13:phase===2?-.14:0;
- h=clamp(h+lift);if(doc.calm!==false)h*=.51;
- if(g===2){
-  const cuts=['0123456789abcdef','015347608ba3ce47','0823476b01a3c7e3','0326477501abc434'];
-  let index=parseInt(cuts[h<.3?0:(bar+phase)%4][j],16);
-  if(h<.3&&has('29',j))index=5;
-  if(onset&&!sn)index=0;
-  let count=(h>.52&&has('7e',j)||fill&&h>.45&&j===15)?(h>.8?4:2):1;
-  for(let i=0;i<count;i++)slice(count>1?4:index,t+i*b/count,b/count,(doc.calm===false?.68:.49)/(1+.34*i),1.26+.06*i+.09*h);
-  if(index===0||index===10||index===2||index===9)hit(0,t,index===9?.39:.84,1.13);
-  if(h>.65&&j===6)hit(5,t,.48);
-  return
- }
- if(g===3){
-  let x=k+phase*64;
-  if(kick||onset)hit(0,t,.85,.97);
-  if(sn)hit(3,t,.56,1.24);
-  if(x%5===1||x%7===0||h>.65&&j%2)burst(t+.003,.014+.03*h,620+random(49,x)*4300,.11,random(37,x)*1.7-.85);
-  if(x%(doc.calm===false?11:23)===3||fill&&h>.47){
-   let n=2+Math.floor(h*(doc.calm===false?4:1));
-   for(let i=0;i<n;i++)hit(i%2?3:2,t+b*.83*i/n,.39/(1+i*.48),.73+i*.28)
+ const g=doc.genre,j=k%16,h=complexity(y),tune=band()?.tune||1;
+ const events=drumEvents(k,y,onset);
+ for(const e of events){
+  if(e==='k')hit(0,t,j===0?.89:.78,tune);
+  if(e==='s'){
+   if(g===2)slice(j,t,b,.48,1.29);
+   else hit(3,t+(g===4?.022:0),g===1?.41:.67,tune)
   }
-  if(!kick&&!sn&&x%3===1)hit(4,t,.28,1.32);
-  return
+  if(e==='h'||e==='o'){
+   if(g===2&&h>=66)slice(j===4||j===12?6:j,t,b,.31,1.32);
+   else if(g===3&&j%2)burst(t+.003,.024,890+random(49,k)*2400,.071,random(37,k)-.5);
+   else hit(e==='o'?5:4,t+(g===4?.009:0),j%2?.28:.4,tune)
+  }
+  if(e==='g'){
+   if(g===2)slice(j,t,b,.29,1.36);
+   else hit(3,t+.006,.23,tune*1.09)
+  }
+  if(e==='t')hit(phase%2?2:1,t,.43,tune);
+  if(e==='roll'){
+   let n=doc.calm===false&&h>95?3:1;
+   for(let i=1;i<=n;i++){
+    let at=t+b*i/(n+1);
+    if(g===2)slice(4,at,b/(n+1),.35,1.23+i*.07);
+    else hit(i%2?3:2,at,.35,tune*(1+.04*i))
+   }
+  }
  }
- if(g===4){
-  let lag=.003+.009*random(81,k);
-  if(kick||onset&&!sn)hit(0,t,.95,.82);
-  if(sn){hit(3,t+.022,.73,.77);burst(t+.023,.138,216,.101)}
-  if(j%2===0||h>.45&&has('37bf',j))hit(j===14&&h>.61?5:4,t+lag,(j%4===0?.52:.31)*(.75+.38*random(97,k)),.72);
-  if(has('7e',j)&&random(42,k+phase*64)<h+.17)hit(3,t+.016,.18,.92);
-  if(fill&&h>.6&&j===15)hit(1,t,.38,.78);
-  return
- }
- if(kick||onset&&!sn)hit(0,t,.86,d.tune);
- if(sn){
-  hit(3,t,g===0?.76:.4,d.tune);
-  if(g===0){hit(3,t+.027,.3,.76);burst(t,.139,246,.14)}
- }
- if(g===1){
-  if(j%4===2)hit(5,t,.64,1.15);
-  if(j%2&&h>.22)hit(4,t,j%4===1?.24:.39,1.31);
-  if(h>.56&&has('37bf',j))burst(t,.036,870+640*h,.072,j%8===3?.55:-.55);
-  if(fill&&h>.63&&j===15)hit(3,t+b*.5,.32,1.26)
- }else{
-  if(j%2===0||j%2&&h>.76)hit(j===14&&h>.32?5:4,t,j%2?.19:j%4===2?.53:.36,.97);
-  if(fill&&j>12&&h>.19)hit(j===13?2:1,t,.59,1.21-(j-13)*.21)
- }
+ return events.length>0
 }
 function arrange(c,k,y,t,b,start){
  let bandInfo=band(),role=bandInfo.roles[c],j=k%16;
- if(c===8){groove(k,y,t,b,start);return true}
+
  let mask=maskFor(c,k),on=has(mask,j);
  let prev=score[k-1]?.[c],fresh=!prev;
  if(role==='Rolling'&&j%4===0&&score[k+1]?.[c])return false;
@@ -423,7 +431,7 @@ function choose(c){
  ink=c;roleUI();eraser=false;$('erase').classList.remove('on');nib();
  [...$('pens').children].forEach((b,i)=>b.classList.toggle('chosen',i===c))
 }
-names.forEach((n,c)=>{let b=document.createElement('button');b.innerHTML='<i></i>'+n;b.style.setProperty('--ink',colors[c]);b.onclick=()=>{choose(c);if(c===7)say(organTips[organId()]);if(c===10)say("Low cello · high violin · choose a stroke style");if(c===9)say('Gray · steady kick · higher hits harder');if(c===8)say('Low groove · Mid bounce · High breaks')};$('pens').append(b)});
+names.forEach((n,c)=>{let b=document.createElement('button');b.innerHTML='<i></i>'+n;b.style.setProperty('--ink',colors[c]);b.onclick=()=>{choose(c);if(c===7)say(organTips[organId()]);if(c===10)say("Low cello · high violin · choose a stroke style");if(c===9)say('Gray · steady kick · higher hits harder');if(c===8)say('Low = sparse · High = busy')};$('pens').append(b)});
 $('erase').onclick=()=>{if(eraser)return choose(ink);eraser=true;$('erase').classList.add('on');$('pens').children[ink].classList.remove('chosen');say('Touch a stroke to erase it')};
 $('width').onclick=()=>{size=(size+1)%4;choose(ink)};
 function path(l){
@@ -461,6 +469,7 @@ function move(e){
  }else{
  let p=drag.pen.p;if(p.length&&Math.hypot(x-p[p.length-2],y-p[p.length-1])<3)return;
  p.push(x,y)
+ if(drag.pen.c===8)$('role').textContent=densityText(y)
  }
  paint()
 }
@@ -929,20 +938,6 @@ function hit(i,t,level,rate=1,gray=false){
  src.start(t);
  if(band())kitHit(src,a,i,t);else a.connect(strip(i===0?9:8))
 }
-const beats=[
- [[0,4,8,12],[0,4,8,12,14]],[[0,6,8,11],[0,3,7,10,14]],
- [[0,2,7,10,13],[0,3,6,10,11,14]],[[0,1,6,9,11,14],[0,3,7,9,10,15]]
-];
-function drums(k,y,t,b,onset){
- let r=clamp(Math.floor((1000-y)/250),doc.calm===false?3:1),j=k%16,fill=k%32>=28;
- let kick=pick(beats[r],r,k>>4).includes(j);
- if(kick||onset)hit(0,t,.91);
- if(j===4||j===12||(r>=2&&j===pick([6,9,15],r,k>>4)))hit(3,t,.86);
- if(r>=2&&[3,7,11,14].includes(j)&&random(k,10)>.33)hit(3,t,.34,1.17);
- if(j%2===0||r===3||random(1,k)<r*.24)hit(j%8===6?5:4,t,j%2?.36:.7);
- if(fill&&(r>0||j%2===0))hit(j<14?2:1,t,.6);
- if(r===3&&(j===7||j===15))hit(3,t+b*.5,.49,1.28)
-}
 // Burgundies retain their individual articulations, including when they cross.
 const stringRoles=['Cinema','Airy bows','Stabs','Pizzicato','Duet','Ensemble'];
 const stringDetails=['Low cellos and a wide violin section','Slow bowed swells and floating fifths','Short orchestral accents','Plucked strings on a shifting pulse','Intimate cello and violin','Bowed ensemble'];
@@ -1183,7 +1178,7 @@ async function preview(c,x,y){
    if(c===7&&organId()!==6)organPart(Math.min(63,Math.floor(x*.064)),y,audio.currentTime,true);
    else if(c===10)playStrings(Math.min(63,Math.floor(x*.064)),1-y/1000,audio.currentTime,.42,stringMode({mode:articulation}),.19,null,false);
    else if(c===9)hit(0,audio.currentTime,.92-.49*y/1000,band()?.tune||1,true);
-   else if(c===8)hit(y<330?3:y<660?2:0,audio.currentTime,.6);
+   else if(c===8)hit(0,audio.currentTime,.63,band()?.tune||1);
    else phrase(c,Math.min(63,Math.floor(x*.064)),y).forEach(m=>tone(c,m,audio.currentTime,.11,.52))
   }finally{bus=saved;clearTimeout(previewTimer);previewTimer=setTimeout(()=>racks.get(liveBus)?.stop(),1700)}
  }catch{say('Tap Play to enable audio')}
@@ -1205,10 +1200,11 @@ function playColumn(k,t,b){
    if(!grayBeat(k))return;
    let level=(1-.67*y/1000)*(k%16===0?1:.94);
    hit(0,t,level,band()?.tune||1,true)
+  }else if(c===8){
+   if(!groove(k,y,t,b,!prev))return
   }else if(band()){
    if(!arrange(c,k,y,t,b,start))return
-  }else if(c===8)drums(k,y,t,b,start);
-  else{
+  }else{
    let j=k%16,shift=pick([0,0,1,-1],c,55);
    if(!start&&j!==0&&!rhythms[c].includes((j+shift+16)%16))return;
    let notes=phrase(c,k,y);
@@ -1235,6 +1231,10 @@ function animate(){
  let m=marks[0],W=ov.width,H=ov.height;
  fx.clearRect(0,0,W,H);
  if(m){
+ if(ink===8&&!drag&&!eraser){
+  let line=score[m.k][8],label=line?densityText(mid(line)):'Rest';
+  if($('role').textContent!==label)$('role').textContent=label
+ }
  let f=clamp((now-m.t)/m.b),x=(m.k+f)*W/64;
  fx.fillStyle='#24233970';fx.fillRect(x,0,Math.max(2,W*.003),H);
  fx.fillStyle='#28263f';fx.beginPath();fx.moveTo(x-10,0);fx.lineTo(x+10,0);fx.lineTo(x,18);fx.fill();
@@ -1243,6 +1243,7 @@ function animate(){
  frame=requestAnimationFrame(animate)
 }
 function halt(){
+ if(ink===8)$('role').textContent='↓ Sparse · Busy ↑';
  $('listen').textContent='Play';generation++;running=false;clearInterval(timer);cancelAnimationFrame(frame);marks=[];
  fx.clearRect(0,0,ov.width,ov.height);$('play').textContent='▷ Play';
  if(bus){let old=bus;racks.get(old)?.stop();bus=null;old.gain.setTargetAtTime(0,audio.currentTime,.009);setTimeout(()=>old.disconnect(),100)}

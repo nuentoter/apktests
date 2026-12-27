@@ -133,6 +133,22 @@ with sync_playwright() as pw:
  }""")
  print('Muted, kick only, kit only',isolation)
  assert isolation[0]<.00001 and min(isolation[1:])>.01
+ counts=ev("""()=>{
+ const out=[];
+ for(let genre=0;genre<6;genre++){
+  doc={...blank(),genre,seed:42};
+  let totals=[];
+  for(let h=0;h<=100;h++){
+   let events=Array.from({length:64},(_,k)=>drumEvents(k,1000-10*h,k===0));
+   if(h<87&&events.flat().includes('roll'))throw Error('premature fill');
+   totals.push(events.flat().length)
+  }
+  if(totals[0]!==8||totals[100]<64||totals.some((x,i)=>i&&x<totals[i-1]))throw Error('drum density');
+  out.push([0,25,50,75,100].map(h=>totals[h]))
+ }
+ return out
+ }""")
+ print('Drum events per four bars',counts)
  results=ev("""async()=>{
  const old=blank();delete old.genre;
  if(parse(JSON.stringify(old)).genre!==5)throw Error('2.0 migration');

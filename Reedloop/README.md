@@ -1,8 +1,8 @@
-# Reedloop Vibe 2.7
+# Reedloop Vibe 2.8
 
 An offline musical sketchbook. Open assets/index.html in a modern browser or use the Android app. The Vibe package installs alongside original Reedloop. Its Vibe2 JSON drawings are separate from classic sequencer projects.
 
-Tap Play for the example or New for blank paper. Try a dark line rising from bottom left to top right, a purple bass wave and gold bell dots. Touching down previews a sound. The scanner reads the page from left to right over four bars. Each color has its own rhythm and generated phrases. The vertical span in each of 64 time windows sets register, melodic variation and sometimes harmony. Drum strokes switch between four groove families by height. Crossings layer different colors. Ink stays freeform regardless of timing. The dot cycles four widths. Erase removes strokes. Remix changes the seed. Undo and redo cover up to 48 changes.
+Tap Play for the example or New for blank paper. Try a dark line rising from bottom left to top right, a purple bass wave and gold bell dots. Touching down previews a sound. The scanner reads the page from left to right over four bars. Each color has its own rhythm and generated phrases. The vertical span in each of 64 time windows sets register, melodic variation and sometimes harmony. Black ink adds more drum hits as it rises. Crossings layer different colors. Ink stays freeform regardless of timing. The dot cycles four widths. Erase removes strokes. Remix changes the seed. Undo and redo cover up to 48 changes.
 
 The most recent drawing is stored locally. Use the three-dot menu to export and reopen projects (512 KiB maximum). No network is needed. Back up before removing the app.
 
@@ -52,6 +52,10 @@ Synthwave layers three oscillators through two cascaded low-pass filters. Psytra
 
 ## Quiet radio in 2.7
 
-Tap Mix for eleven saved faders. Use Play inside the mixer to audition your drawing. Zero mutes a channel, 100 is unity and 120 gives extra headroom on the fader. Drums controls the black kit except bass drum. Kick controls the bass drum whether it comes from a black or gray stroke. Sparser fills and softer strikes is enabled by default. Disable it for the previous rhythmic density. Reset mix restores the quieter defaults without changing the art. Older drawings load with these defaults too.
+Tap Mix for eleven saved faders. Use Play inside the mixer to audition your drawing. Zero mutes a channel, 100 is unity and 120 gives extra headroom on the fader. Drums controls the black kit except bass drum. Kick controls the bass drum whether it comes from a black or gray stroke. Sparser fills and softer strikes is enabled by default. Disable it for firmer strikes and extra roll subdivisions. Reset mix restores the quieter defaults without changing the art. Older drawings load with these defaults too.
 
 Flute and reed include filtered air and pitch movement. Glass and bell have separate decaying partials. Buzz has a detuned body, bass has low harmonics and keys use pitch-dependent FM and a hammer transient. Each channel has its own filter and compression settings with shared stereo room reflections. The bass ducks briefly when a kick sounds. Each genre has its own master EQ, compression and output trim before a soft limiter. The music remains generated locally. The processing and sounds differ from earlier versions even with matching settings.
+
+## Drum complexity in 2.8
+
+Select black Drums. The readout shows complexity while drawing and during playback. A continuous horizontal line alone at 0%, 25%, 50%, 75% or 100% schedules 8, 12, 24, 40 or 66 events over four bars with the default mix. Higher settings add hits around the same anchors. Roll accents begin at 87%. The six genres have different hit placement. A short isolated mark between beats can still trigger an onset. Overlapping black lines use the midpoint of their combined vertical extent. Gray replaces the kick in overlapping columns and keeps its own quarter-note pulse and velocity control. Leave gray out for the sparsest rhythm. Existing sketches use this new mapping automatically.
