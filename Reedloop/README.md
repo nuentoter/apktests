@@ -1,4 +1,4 @@
-# Reedloop Vibe 2.8
+# Reedloop Vibe 3.0
 
 An offline musical sketchbook. Open assets/index.html in a modern browser or use the Android app. The Vibe package installs alongside original Reedloop. Its Vibe2 JSON drawings are separate from classic sequencer projects.
 
@@ -59,3 +59,13 @@ Flute and reed include filtered air and pitch movement. Glass and bell have sepa
 ## Drum complexity in 2.8
 
 Select black Drums. The readout shows complexity while drawing and during playback. A continuous horizontal line alone at 0%, 25%, 50%, 75% or 100% schedules 8, 12, 24, 40 or 66 events over four bars with the default mix. Higher settings add hits around the same anchors. Roll accents begin at 87%. The six genres have different hit placement. A short isolated mark between beats can still trigger an onset. Overlapping black lines use the midpoint of their combined vertical extent. Gray replaces the kick in overlapping columns and keeps its own quarter-note pulse and velocity control. Leave gray out for the sparsest rhythm. Existing sketches use this new mapping automatically.
+
+## Streaming in 3.0
+
+Open Radio and enable Infinite radio. Each four-bar pass can vary the arrangement while the drawing and seed stay fixed. Leave Radio off for the previous looping behavior. Studio preserves the starting mix, Just chatting leaves more space for speech, Cozy gaming is a moderate reduction and BRB is close to full level. These are fixed mixes. Reedloop does not listen to the microphone.
+
+Choose Paper, Transparent or Midnight. Play clean view hides the editor until you tap the drawing or press Escape. On Android playback keeps the screen awake and pauses when you leave the app.
+
+Export OBS source saves a standalone HTML snapshot with the drawing, engine and sounds. Copy it to the streaming computer and select it as a local file in an OBS Browser Source. Use Interact if the browser asks you to start audio. Check audio routing and levels in a short recording before going live. Re-export after changing a drawing. The HTML includes the drawing data, so share it only if you want others to have a copy.
+
+Run test_stream.py with Playwright and CHROME set to a Chromium executable. Set DEMO to an output HTML path to keep the test scene. Browser tests exercise both export formats. Test the Android system file picker and OBS audio capture separately on the target devices.

@@ -14,7 +14,11 @@ public class Main extends Activity {
     static final String URL="https://reedloop.invalid/editor";
     public void onCreate(Bundle state){
         super.onCreate(state);
-        if(state!=null) pending=state.getString("export");
+        
+        if(state!=null&&state.getBoolean("saved")){
+            try(InputStream f=openFileInput("pending")){pending=readStream(f);}
+            catch(IOException ex){toast("Please export again");}
+        }
         page=new WebView(this);
         page.setBackgroundColor(0xff151721);
         android.widget.FrameLayout frame=new android.widget.FrameLayout(this); frame.addView(page);
@@ -50,21 +54,55 @@ public class Main extends Activity {
                 choose(new Intent(Intent.ACTION_CREATE_DOCUMENT).putExtra(Intent.EXTRA_TITLE,"Reedloop-Vibe.json"),1);
             });
         }
+        @JavascriptInterface public void awake(boolean on){
+            runOnUiThread(()->page.setKeepScreenOn(on));
+        }
+        @JavascriptInterface public void scene(String packed){
+            if(packed.length()>700000||!packed.matches("[A-Za-z0-9+/=]+"))return;
+            runOnUiThread(()->{
+                pending=packed;
+                choose(new Intent(Intent.ACTION_CREATE_DOCUMENT).putExtra(Intent.EXTRA_TITLE,"Reedloop-Station.html"),3);
+            });
+        }
         @JavascriptInterface public void open(){
             runOnUiThread(()->choose(new Intent(Intent.ACTION_OPEN_DOCUMENT),2));
         }
     }
     void choose(Intent i,int code){
-        try{startActivityForResult(i.addCategory(Intent.CATEGORY_OPENABLE).setType(code==1?"application/json":"*/*"),code);}
+        try{startActivityForResult(i.addCategory(Intent.CATEGORY_OPENABLE).setType(code==1?"application/json":code==3?"text/html":"*/*"),code);}
         catch(Exception e){toast("No document picker available");}
     }
     void toast(String msg){Toast.makeText(this,msg,Toast.LENGTH_SHORT).show();}
-    protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putString("export",pending);}
+    protected void onSaveInstanceState(Bundle b){
+        super.onSaveInstanceState(b);
+        if(pending==null)return;
+        try(FileOutputStream file=openFileOutput("pending",MODE_PRIVATE)){
+            file.write(pending.getBytes("UTF-8"));
+            b.putBoolean("saved",true);
+        }catch(IOException e){toast("Please export again");}
+    }
+    String readStream(InputStream in)throws IOException{
+        ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+        byte[] buf=new byte[8192];
+        int n;
+        while((n=in.read(buf))!=-1)bytes.write(buf,0,n);
+        return bytes.toString("UTF-8");
+    }
     protected void onActivityResult(int code,int result,Intent i){
         super.onActivityResult(code,result,i);
         if(result!=RESULT_OK || i==null)return;
         try{
-            if(code==1){
+            if(code==3){
+                if(pending==null)throw new IOException();
+                try(InputStream in=getAssets().open("index.html")){
+                    String scene=readStream(in).replace("data-show=\"\"","data-show=\""+pending+"\"");
+                    try(OutputStream out=getContentResolver().openOutputStream(i.getData(),"wt")){
+                        out.write(scene.getBytes("UTF-8"));
+                    }
+                }
+                pending=null;deleteFile("pending");toast("OBS source exported");
+            }else if(code==1){
+                if(pending==null)throw new IOException();
                 try(OutputStream out=getContentResolver().openOutputStream(i.getData(),"wt")){
                     out.write(pending.getBytes("UTF-8"));
                 }
