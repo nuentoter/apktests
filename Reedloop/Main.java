@@ -104,7 +104,14 @@ public class Main extends Activity {
             if(code==3){
                 if(pending==null)throw new IOException();
                 try(InputStream in=getAssets().open("index.html")){
-                    String scene=readStream(in).replace("data-show=\"\"","data-show=\""+pending+"\"");
+                    String html=readStream(in);
+                    JSONObject snapshot=new JSONObject(new String(android.util.Base64.decode(pending,0),"UTF-8"));
+                    if(snapshot.optBoolean("synth",false)){
+                        int a=html.indexOf("/*BANK_BEGIN*/"),z=html.indexOf("/*BANK_END*/");
+                        if(a<0||z<a)throw new IOException();
+                        html=html.substring(0,a)+"const pcm=[],stringBank=[];"+html.substring(z+"/*BANK_END*/".length());
+                    }
+                    String scene=html.replace("data-show=\"\"","data-show=\""+pending+"\"");
                     try(OutputStream out=getContentResolver().openOutputStream(i.getData(),"wt")){
                         out.write(scene.getBytes("UTF-8"));
                     }

@@ -1,4 +1,4 @@
-# Reedloop Vibe 3.3
+# Reedloop Vibe 3.4
 
 An offline musical sketchbook. Open assets/index.html in a modern browser or use the Android app. The Vibe package installs alongside original Reedloop. Its Vibe2 JSON drawings are separate from classic sequencer projects.
 
@@ -107,3 +107,7 @@ Mix → Auto mix controls how the arrangement responds to the drawing. Balanced 
 Each beat, the engine estimates density from the ink and fader settings and ramps level and filter changes over time. It makes small lifts for sparse passages, trims dense beats and reduces low frequencies in keys, organ and strings when bass and kick overlap. The live dB number shows the planned beat adjustment before channel-specific offsets. It is not a loudness meter. Mutes and faders remain under your control. The selected mode is saved with the sketch and OBS snapshot. Voice space and Just chatting can be combined, which can sound especially quiet.
 
 Run test_balance.py with CHROME set to Chromium to compare identical seeded arrangements in all three modes. MIX_DEMO can be set to a filename prefix to write the three stereo 32 kHz signed 16-bit renders.
+
+## Creator tools in 3.4
+
+Radio → Synth only switches the preview and export to modeled drums and strings. Standard remains the default. See CREATOR.md for the inventory method and export workflow. CREATOR-LICENSE-DRAFT.md is a proposal only. Run python audit_samples.py to check all 79 bundled PCM entries, and test_creator.py with CHROME set to Chromium to check sample removal and playback.
