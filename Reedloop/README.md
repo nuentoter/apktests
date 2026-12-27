@@ -1,4 +1,4 @@
-# Reedloop Vibe 3.8
+# Reedloop Vibe 3.9
 
 An offline musical sketchbook. Open assets/index.html in a modern browser or use the Android app. The Vibe package installs alongside original Reedloop. Its Vibe2 JSON drawings are separate from classic sequencer projects.
 
@@ -141,3 +141,9 @@ Run python test_memory.py with Playwright and Chromium to check 18 loops per gen
 In FX + Roles (Roles in Classic), toggle Expressive strokes. New sketches start enabled unless explicitly disabled. Older sketches without the option keep their previous sound until enabled. OBS exports include the switch.
 
 Flute, reed, glass, buzz, bell and keys respond to local slope, bends, short marks and pen lifts. Try an arch beside a few dots. A rising stroke brightens the sound, a sharp reversal emphasizes a note, and separate short marks shorten its sustain. These gestures follow the horizontal playback grid. Same-color overlaps skip ambiguous accents. Drums retain vertical complexity and gray keeps its pulse. Run python test_gesture.py with Chromium and Playwright.
+
+## 3.9 • Instrument fidelity
+
+Drumstick strength shapes the treble and decay of the attack. Kit pieces sit at different positions across the stereo field. The kick stays centered. Bowed strings have less sliding between nearby pitches, a varying vibrato rate, and a short bow onset. The section shares wood and bridge resonances. Pizzicato has a separate pluck transient. Night analog and Resonant use independent oscillator drift, Cathedral models the start of pipe airflow, and rotary voices have a subtle key click. Existing drawings use the new sound automatically. Timing and drawing controls are unchanged.
+
+Run python test_fidelity.py with Playwright and Chromium to check isolated drum, string and organ renders. Set SOURCE to an earlier editor HTML and DEMO_PREFIX to a file prefix to compare 4-second stereo renders at 32 kHz, signed 16-bit little-endian. Use test_timbre.py for mixed sound banks and test_stability.py for dense mixes.

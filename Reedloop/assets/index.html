@@ -1451,7 +1451,16 @@ function strip(i){
  let highpass=filter(cuts[i],'highpass');
  highpass.Q.value=-3;
  let tone=shelf('peaking',[2900,1400,3800,2650,176,4650,470,355,3300,92,245][i],presence[i]);
- input.connect(highpass).connect(tone);
+ // Shared resonances per instrument, independent of polyphony.
+ let body=input;
+ if(i===10){
+  const wood=shelf('peaking',315,1.6),bridge=shelf('peaking',2470,1.85);
+  wood.Q.value=1.65;bridge.Q.value=1.4;
+  body=input.connect(wood).connect(bridge).connect(shelf('peaking',960,-1.65))
+ }else if(i===8){
+  body=input.connect(shelf('peaking',205,1.35)).connect(shelf('peaking',4550,-1.4))
+ }
+ body.connect(highpass).connect(tone);
  let edge=shelf('highshelf',i===8?3700:5600,i===8?-5:i===9?-4:-1.25);
  tone.connect(edge);
  let comp=smoothComp(i===8||i===9?-19:-16,i>=8?2.35:1.65,i===9?.011:.018,i===4?.1:.17);
@@ -1685,7 +1694,18 @@ function hit(i,t,level,rate=1,gray=false){
  let human=[.0015,.0007,.003,.002,.008,.004][doc.genre];
  if(i!==0)t+=human*random(clockSlot+phase*64,i*3+alt);
  let src=audio.createBufferSource(),a=gain(1);
- src.buffer=kitBuffers[idx];src.connect(a);
+ src.buffer=kitBuffers[idx];
+ // Softer stick strikes lose more upper partials. Keep the bass drum centered.
+ if(i===0)src.connect(a);
+ else{
+  const touch=clamp(level*1.22),hat=i>=4;
+  const cutoff=(hat?4600:2300)+(hat?9900:8900)*touch;
+  const skin=filter(Math.min(audio.sampleRate*.46,cutoff));
+  skin.Q.value=-3;
+  skin.frequency.setValueAtTime(skin.frequency.value,t);
+  skin.frequency.exponentialRampToValueAtTime(cutoff*(hat?.74:.48),t+(hat?.085:.13));
+  src.connect(skin).connect(pan([0,-.21,.23,.035,-.18,.21][i]+(alt-.5)*.044)).connect(a)
+ }
  src.playbackRate.value=rate*(1+(i===0?0:.009)*(random(clockSlot+alt,i+51)-.5));
  let strength=level*(i>=4?.32:i===0?.73:.64)*(.95+.085*random(i+19,clockSlot+alt));
  a.gain.value=strength;
@@ -1785,6 +1805,9 @@ function stringVoice(m,t,duration,mode,level,balance,previous,k){
  let held=pluck?Math.min(.68,patch.buffer.duration/rate*.9):stab?Math.min(.14,duration*.81):duration;
  let connected=!stab&&!pluck&&previous!==null;
  let att=pluck?.002:stab?.009:Math.min(held*.37,connected?.048:genre===1?.21:.087);
+ // Vary bow speed and pressure independently of the vibrato.
+ const pressure=.84+.24*random(k+121,m);
+ if(!pluck)att*=pressure;
  let tail=pluck?.08:stab?.099:genre===1?.34:genre===4?.19:.124;
  let src=audio.createBufferSource(),env=gain(0),lp=filter([4800,3100,7600,6400,3700,5900][genre]);
  src.buffer=patch.buffer;
@@ -1794,17 +1817,24 @@ function stringVoice(m,t,duration,mode,level,balance,previous,k){
  let end=t+held+tail;
  if(!pluck&&!stab){
   if(connected&&Math.abs(m-previous)<=5){
-   src.detune.setValueAtTime((previous-m)*100,t);src.detune.linearRampToValueAtTime(0,t+Math.min(.066,held*.36))
+
+   src.detune.setValueAtTime((previous-m)*17,t);src.detune.linearRampToValueAtTime(0,t+Math.min(.066,held*.36))
   }
+  if(!connected||Math.abs(m-previous)>5)src.detune.setValueAtTime(0,t);
+  const drift=(random(m+313,k)-.5)*7;
+  src.detune.linearRampToValueAtTime(drift,t+held*.55);
+  src.detune.linearRampToValueAtTime(0,t+held);
   let vib=audio.createOscillator(),depth=gain(0);
-  vib.frequency.value=4.65+random(k,m)*1.1;
+  vib.frequency.setValueAtTime(4.45+random(k,m)*.96,t);
+  vib.frequency.linearRampToValueAtTime(5.35+drift*.12,t+held);
   depth.gain.setValueAtTime(0,t+held*.16);depth.gain.linearRampToValueAtTime((genre===4?12:7)*(.8+.4*random(k,m+81)),t+held*.72);
+  depth.gain.linearRampToValueAtTime(2,t+held);
   vib.connect(depth).connect(src.detune);vib.start(t);vib.stop(end)
  }
  // A section breathes across the phrase, with different bow positions per player.
  const position=.5-.5*Math.cos(2*Math.PI*(k%32)/32);
  let peak=level*(stab?1.58:1)*(.92+.10*position+.065*random(k,m));
- const opening=lp.frequency.value;
+ const opening=lp.frequency.value*pressure;
  lp.Q.value=-4;
  lp.frequency.setValueAtTime(opening*(pluck?1:connected?.59:.77),t);
  lp.frequency.linearRampToValueAtTime(opening*(pluck?.52:.96),t+held*.56);
@@ -1815,6 +1845,11 @@ function stringVoice(m,t,duration,mode,level,balance,previous,k){
  if(!stab&&!pluck)env.gain.linearRampToValueAtTime(peak*.21,t+held+tail*.5);
  env.gain.exponentialRampToValueAtTime(.00001,end);
  let out=pan(balance);src.connect(lp).connect(env).connect(out);
+ if(!smooth||balance<=0||balance===.18){
+  const scrape=pluck?.048:stab?.062:connected?.094:.17;
+  transient(out,t,Math.min(scrape,held+.02),pluck?2850:1190+hz*1.9,
+    peak*(pluck?.16:connected?.038:.095))
+ }
  out.connect(strip(10));
  src.start(t,off);src.stop(end+.01)
 }
@@ -1878,8 +1913,15 @@ function keyVoice(id,m,t,duration,h,volume,index){
  if(id<2){
   const input=gain(1),a=filter(1200),b=filter(1200);
   input.connect(a).connect(b).connect(amp);
-  osc('sawtooth',hz,-6,.58,input);
-  osc(id?'square':'sawtooth',hz,id?3:7,.48,input);
+  // Small independent tuning movement across each held analog chord.
+  const drift=(random(m+52,clockSlot)-.5)*5;
+  const low=osc('sawtooth',hz,-6,.56,input);
+  const highVoice=osc(id?'square':'sawtooth',hz,id?3:7,.46,input);
+  for(const [o,d,shift] of [[low,-6,drift],[highVoice,id?3:7,-drift]]){
+   o.detune.setValueAtTime(d-4,t);
+   o.detune.linearRampToValueAtTime(d,t+attack);
+   o.detune.linearRampToValueAtTime(d+shift,t+duration)
+  }
   osc(id?'triangle':'square',hz/2,0,.32,input);
   let high=hz+540+h*(id?4900:3010);
   for(let f of [a,b]){
@@ -1893,6 +1935,7 @@ function keyVoice(id,m,t,duration,h,volume,index){
   // Drawbar footages relative to the 16-foot fundamental.
   const ratios=[1,3,2,4,6,8,10,12,16],settings=id===2?[6,7,8,8,5,4,3,2,4]:[7,4,8,6,3,2,1,0,1];
   const wave=harmonic(ratios,settings.map((v,i)=>v?2**((v-8)/2)*(i>3?.48+h:1):0));
+  if(!index)transient(pos,t,.032,2650,volume*.037);
   const rotor=gain(.86),speed=id===2?5.95:.94;
   rotor.connect(amp);
   let wheel=osc(wave,hz/2,0,1,rotor);
@@ -1910,7 +1953,11 @@ function keyVoice(id,m,t,duration,h,volume,index){
   osc('sine',hz*(index?2:3),0,1,depth);osc('triangle',hz*2,-4,.27,amp)
  }else{
   let principal=harmonic([1,2,3,4,5,6,8],[1,.39,.24,.13,.057,.035,.012]);
-  osc(principal,hz,-1,.69,amp);
+  // Pipe speech starts slightly flat as wind pressure builds.
+  const pipe=osc(principal,hz,-1,.67,amp);
+  pipe.detune.setValueAtTime(-13,t);
+  pipe.detune.linearRampToValueAtTime(-1,t+attack);
+  if(!index)transient(pos,t,.16,840+hz,.028*volume);
   osc('sine',hz*2,3,.32,amp,.013);
   osc('sine',hz*3,-3,.105+h*.085,amp,.02);
   if(!index)osc('sine',hz/2,1,.52,amp,.024)
