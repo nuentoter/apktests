@@ -1,4 +1,4 @@
-# Reedloop Vibe 2.5
+# Reedloop Vibe 2.6
 
 An offline musical sketchbook. Open assets/index.html in a modern browser or use the Android app. The Vibe package installs alongside original Reedloop. Its Vibe2 JSON drawings are separate from classic sequencer projects.
 
@@ -43,3 +43,9 @@ Run python test.py for playback, drawing, gray kick isolation, overlap, alternat
 Pick the burgundy Strings marker. The selector between redo and the eraser sets the articulation of the next stroke. Auto follows the genre. Bow, Pluck and Stab remain attached to each line when switching genres. Low marks play lower strings, high marks play upper strings. At most the three most recent string strokes in a time column sound together. Export before upgrading if you need a backup. Previous versions cannot import a drawing that uses the new marker.
 
 Auto uses a wide section in Synthwave, slow swells in Psytrance, orchestral stabs in Jungle, syncopated pizzicato in IDM, lyrical octave responses in Trip Hop and a pentatonic ensemble in Classic. Bowed transitions use overlapping releases, short pitch glides and delayed vibrato. The section uses seven isolated Sound-generated notes (five sustained, two plucked), trimmed, pitch-measured and converted to 32 kHz mono PCM. The sustained sounds have crossfaded loop regions. Pitches between samples are transposed. No network or external sample packs are required.
+
+## Organ and synth voices in 2.6
+
+Select the brown Organ marker. Its menu sets one voice for the whole sketch. Auto follows the genre. Changing voices while stopped auditions a note. Original restores the 2.5 organ and rhythm. Older drawings open in Auto unless you select Original. This setting survives export and is undoable.
+
+Synthwave layers three oscillators through two cascaded low-pass filters. Psytrance adds a resonant pulsing sweep. Jungle and Trip Hop use contrasting tonewheel registrations, key percussion and different rotary speeds. IDM uses frequency modulation. Classic layers principal, flute and pedal tones through a synthesized stereo hall. These are original Web Audio approximations. No branded hardware or sampled instrument libraries are required for the organ voices.

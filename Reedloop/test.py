@@ -33,6 +33,14 @@ with sync_playwright() as pw:
  p.click('#undo')
  assert ev('doc.seed===4210')
  p.click('#new')
+ p.tap('#pens button:nth-child(8)')
+ p.select_option('#organMenu',index=6)
+ assert ev('organId()===5 && parse(localStorage.vibe).organ===6')
+ p.click('#undo')
+ assert ev('organId()===0')
+ p.select_option('#organMenu',index=7)
+ assert ev('organId()===6')
+ p.select_option('#organMenu',index=0)
  p.tap('#pens button:nth-child(11)')
  for i,label in enumerate(['Bow','Pluck','Stab']):
   p.select_option('#bowStyle',label=label)
@@ -87,6 +95,21 @@ with sync_playwright() as pw:
  }""")
  print('String articulation power',strings)
  assert min(strings)>.000001 and len(set(strings))==3
+ organs=ev("""async()=>{
+  const levels=[];
+  for(let genre=0;genre<6;genre++){
+   doc={...blank(),genre,seed:4210,lines:[{c:7,w:17,p:[0,720,247,450]}]};update();
+   audio=new OfflineAudioContext(2,32000*5,32000);bus=audio.createGain();bus.connect(audio.destination);
+   let t=0;
+   for(let i=0;i<16;i++){schedule(i,t,tickLength(i));t+=tickLength(i)}
+   let data=(await audio.startRendering()).getChannelData(0);
+   levels.push(data.reduce((s,x)=>s+x*x,0)/data.length);
+   if(genre===5&&!data.slice(108800).some(v=>Math.abs(v)>.0001))throw Error('hall tail')
+  }
+  return levels
+ }""")
+ assert min(organs)>.00001 and len(set(organs))==6,organs
+ print('Organ power',organs)
  results=ev("""async()=>{
  const old=blank();delete old.genre;
  if(parse(JSON.stringify(old)).genre!==5)throw Error('2.0 migration');

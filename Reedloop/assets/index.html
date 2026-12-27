@@ -54,18 +54,20 @@ dialog p{line-height:1.5}#toast{position:absolute;bottom:12px;left:50%;transform
  #pens i{width:26px}
 }
 @media(max-height:489px){#pens button{font-size:9px}#pens i{width:19px}}
+#organMenu{background:#883e22;color:white;font-size:13px;min-height:39px;max-width:134px}
+#organMenu[hidden]{display:none}
 </style>
 <main>
 <header><svg style="width:39px;height:38px" viewBox="0 0 40 40"><path stroke="#6744db" stroke-width="6" d="M4 24 Q17 -12 16 20 T36 15"/><path stroke="#f05c42" stroke-width="6" d="M5 32L33 8"/></svg><h1>Reedloop</h1><small>VIBE</small><button id=new class=push>＋ New</button><button id=menu aria-label="Project and help">•••</button></header>
 <div class=row id=style><select id=genre aria-label="Genre"><option>80s Synthwave</option><option>Psytrance</option><option>DnB / Jungle</option><option>IDM</option><option>Trip Hop</option><option>Classic</option></select><strong id=tempo></strong><button class=push id=guide>FX + Roles</button></div>
 <div id=paper><canvas id=art></canvas><canvas id=overlay></canvas><div id=hint hidden>Pick a color and draw<br>Higher strokes play higher phrases</div><div id=toast hidden></div></div>
-<nav><button id=undo aria-label=Undo><svg viewBox="0 0 24 24"><path d="M9 4L3 10l6 6M4 10h11a5 5 0 010 10h-3"/></svg></button><button id=redo aria-label=Redo><svg style="transform:scaleX(-1)" viewBox="0 0 24 24"><path d="M9 4L3 10l6 6M4 10h11a5 5 0 010 10h-3"/></svg></button><span id=role></span><select id=bowStyle aria-label="Strings articulation" hidden><option>Auto</option><option>Bow</option><option>Pluck</option><option>Stab</option></select><button id=erase class=push aria-label="Erase whole strokes"><svg viewBox="0 0 24 24"><path d="M3 14L15 2l7 7-11 11H9zM9 8l7 7M9 20h13"/></svg></button><button id=width aria-label="Marker thickness"><i></i></button></nav>
+<nav><button id=undo aria-label=Undo><svg viewBox="0 0 24 24"><path d="M9 4L3 10l6 6M4 10h11a5 5 0 010 10h-3"/></svg></button><button id=redo aria-label=Redo><svg style="transform:scaleX(-1)" viewBox="0 0 24 24"><path d="M9 4L3 10l6 6M4 10h11a5 5 0 010 10h-3"/></svg></button><select hidden id=organMenu aria-label="Organ sound"></select><span id=role></span><select id=bowStyle aria-label="Strings articulation" hidden><option>Auto</option><option>Bow</option><option>Pluck</option><option>Stab</option></select><button id=erase class=push aria-label="Erase whole strokes"><svg viewBox="0 0 24 24"><path d="M3 14L15 2l7 7-11 11H9zM9 8l7 7M9 20h13"/></svg></button><button id=width aria-label="Marker thickness"><i></i></button></nav>
 <section id=pens></section>
 <footer><button id=play>▷ Play</button><button id=remix><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path stroke-width="3" d="M8 8h.1M12 12h.1M16 16h.1"/></svg>Remix</button><select id=feel aria-label="Tempo"><option>Drift</option><option>Groove</option><option>Rush</option></select></footer>
 </main>
 <dialog id=help><header><h1>Sketchbook</h1><button class=push id=close>Done</button></header>
 <section id=panel><strong id=titleFx></strong><p id=description></p><label class=row>FX <input id=depth type=range min=0 max=100><b id=percent></b></label></section><div id=story><label class=row><input type=checkbox id=evolve> Evolve over four passes</label><p id=tip></p></div><div id=roles></div><p>Switch genres to hear the same picture with new parts. Each color follows a shared chord progression. Draw higher for brighter tones or busier drums.</p><p>Draw from anywhere. Play scans left to right. Stack colors for harmony or leave space for silence. The dot changes marker size. The eraser removes whole strokes.</p>
-<p>Use burgundy Strings for cello at the bottom and violin at the top. Choose Auto for the genre's playing style or pick Bow, Pluck or Stab for the next stroke. Layer up to three string lines at once.</p>
+<p>Choose the brown Organ marker to change its sound for the whole drawing. Auto follows the genre. Original restores the earlier organ.</p><p>Use burgundy Strings for cello at the bottom and violin at the top. Choose Auto for the genre's playing style or pick Bow, Pluck or Stab for the next stroke. Layer up to three string lines at once.</p>
 <p>Draw gray for a steady kick on each beat. Higher gray strokes hit harder. A gray dot adds a single kick. Gray replaces the kick under overlapping black ink. Black alone plays a full kit. Low gives a steady beat, middle adds bounce, high chops into breaks. Tap Remix for new phrases. Undo brings the last take back.</p>
 <p>Drift, Groove and Rush set the pace. Evolve cycles through a theme, variation, breakdown and return. Turn it off for a fixed loop. Your last sketch saves on this device. Export a copy to keep more.</p>
 <div class=row><button id=save>Export</button><button id=open>Open</button><button id=demo>Example</button></div></dialog>
@@ -105,7 +107,9 @@ const tempo=()=>band()?Math.round(band().bpm*[.9,1,1.1][doc.feel]):[76,102,148][
 function roleUI(){
  let b=band();
  $('genre').selectedIndex=doc.genre;
- $('role').hidden=ink===10;$('bowStyle').hidden=ink!==10;
+ $('role').hidden=ink===10||ink===7;
+ organMenu.hidden=ink!==7;organMenu.selectedIndex=doc.organ||0;
+ organMenu.options[0].textContent='Auto · '+(doc.genre===0?'Analog':organNames[doc.genre]);$('bowStyle').hidden=ink!==10;
  $('bowStyle').options[0].textContent='Auto · '+stringRoles[doc.genre];
  $('tempo').textContent=tempo()+' BPM';
  $('role').textContent=names[ink]+(b?' · '+b.roles[ink]:'');
@@ -120,6 +124,7 @@ function roleUI(){
  }
  names.forEach((n,c)=>{
   let row=document.createElement('div');row.style.setProperty('--ink',colors[c]);
+  if(c===7){row.textContent='Organ · '+organNames[organId()]+'\n'+organTips[organId()];$('roles').append(row);return}
   if(c===10){row.textContent='Strings · '+stringRoles[doc.genre]+'\n'+stringDetails[doc.genre];$('roles').append(row);return}
   row.textContent=n+' · '+(b?b.roles[c]:'Classic')+(b?'\n'+(c===9?(['Analog','Piston','Break','Digital','Felt'][doc.genre]):c===8?kits[doc.genre]:patches[doc.genre][c][0]):'');$('roles').append(row)
  })
@@ -353,7 +358,7 @@ function example(){
 }
 function parse(s){
  if(s.length>524288)throw Error();
- let d=JSON.parse(s);if(d.evolve!==undefined&&typeof d.evolve!=='boolean')throw Error();if(d.fx!==undefined&&(!Array.isArray(d.fx)||d.fx.length!==5||!d.fx.every(x=>Number.isInteger(x)&&x>=0&&x<=100)))throw Error();if(d.genre===undefined)d.genre=5;if(!Number.isInteger(d.genre)||d.genre<0||d.genre>5)throw Error();
+ let d=JSON.parse(s);if(d.organ!==undefined&&(!Number.isInteger(d.organ)||d.organ<0||d.organ>7))throw Error();if(d.evolve!==undefined&&typeof d.evolve!=='boolean')throw Error();if(d.fx!==undefined&&(!Array.isArray(d.fx)||d.fx.length!==5||!d.fx.every(x=>Number.isInteger(x)&&x>=0&&x<=100)))throw Error();if(d.genre===undefined)d.genre=5;if(!Number.isInteger(d.genre)||d.genre<0||d.genre>5)throw Error();
  if(d.format!=='Vibe2'||!Number.isInteger(d.seed)||![0,1,2].includes(d.feel)||!Array.isArray(d.lines)||d.lines.length>3000)throw Error();
  for(let l of d.lines)if((l.style!==undefined&&![0,1,2,3].includes(l.style))||!Number.isInteger(l.c)||!colors[l.c]||!Number.isInteger(l.w)||l.w<1||l.w>100||!Array.isArray(l.p)||l.p.length%2||!l.p.length||!l.p.every(x=>Number.isInteger(x)&&x>=0&&x<=1000))throw Error();
  return d
@@ -384,10 +389,10 @@ function commit(d){
 function restoreProject(str){try{let d=parse(str);halt();commit(d)}catch{say('Choose a Reedloop Vibe project')}}
 $('undo').onclick=()=>{if(past.length){future.push(doc);doc=past.pop();update()}};
 $('redo').onclick=()=>{if(future.length){past.push(doc);doc=future.pop();update()}};
-$('new').onclick=()=>{halt();choose(ink);commit({...blank(),genre:doc.genre,feel:doc.feel,fx:doc.fx,evolve:doc.evolve})};
+$('new').onclick=()=>{halt();choose(ink);commit({...blank(),genre:doc.genre,feel:doc.feel,fx:doc.fx,evolve:doc.evolve,organ:doc.organ})};
 $('guide').onclick=$('menu').onclick=()=>$('help').showModal();
 $('close').onclick=()=>$('help').close();
-$('demo').onclick=()=>{$('help').close();halt();commit({...example(),genre:doc.genre,fx:doc.fx,evolve:doc.evolve})};
+$('demo').onclick=()=>{$('help').close();halt();commit({...example(),genre:doc.genre,fx:doc.fx,evolve:doc.evolve,organ:doc.organ})};
 $('save').onclick=()=>{
  let s=JSON.stringify(doc);if(window.Device)return Device.save(s);
  let a=document.createElement('a');a.download='Reedloop-Vibe.json';a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
@@ -400,7 +405,7 @@ function choose(c){
  ink=c;roleUI();eraser=false;$('erase').classList.remove('on');nib();
  [...$('pens').children].forEach((b,i)=>b.classList.toggle('chosen',i===c))
 }
-names.forEach((n,c)=>{let b=document.createElement('button');b.innerHTML='<i></i>'+n;b.style.setProperty('--ink',colors[c]);b.onclick=()=>{choose(c);if(c===10)say("Low cello · high violin · choose a stroke style");if(c===9)say('Gray · steady kick · higher hits harder');if(c===8)say('Low groove · Mid bounce · High breaks')};$('pens').append(b)});
+names.forEach((n,c)=>{let b=document.createElement('button');b.innerHTML='<i></i>'+n;b.style.setProperty('--ink',colors[c]);b.onclick=()=>{choose(c);if(c===7)say(organTips[organId()]);if(c===10)say("Low cello · high violin · choose a stroke style");if(c===9)say('Gray · steady kick · higher hits harder');if(c===8)say('Low groove · Mid bounce · High breaks')};$('pens').append(b)});
 $('erase').onclick=()=>{if(eraser)return choose(ink);eraser=true;$('erase').classList.add('on');$('pens').children[ink].classList.remove('chosen');say('Touch a stroke to erase it')};
 $('width').onclick=()=>{size=(size+1)%4;choose(ink)};
 function path(l){
@@ -873,6 +878,125 @@ function stringVoice(m,t,duration,mode,level,balance,previous,k){
 }
 
 $('bowStyle').onchange=e=>{articulation=e.target.selectedIndex};
+// The brown marker can follow the genre or keep one specific voice.
+const organNames=['Night analog','Resonant','Drawbars','Modular FM','Gospel','Cathedral','Original'];
+const organTips=[
+ 'Detuned saws and a sub oscillator. Draw upward to open the four-pole filter.',
+ 'A short resonant sweep and pulsing square waves. Height controls the sweep.',
+ 'A bright nine-drawbar registration with key percussion and fast rotary motion.',
+ 'Asymmetric FM pulses. High strokes add metallic overtones.',
+ 'Warm tonewheels with a slow rotary speaker. Long lines play chord responses.',
+ 'Pedal, principal and flute ranks in a vaulted room. Hold a low line to hear the pedal.',
+ 'Use the previous version’s Organ sound and rhythm.'
+];
+function organId(){return (doc.organ||0)===0?doc.genre:doc.organ-1}
+const organMenu=$('organMenu');
+for(let name of ['Auto',...organNames])organMenu.add(new Option(name));
+organMenu.onchange=()=>{let organ=organMenu.selectedIndex;commit({...doc,organ});say(organTips[organId()]);if(!running)preview(7,0,540)};
+const halls=new WeakMap(),impulses=new WeakMap();
+function cathedral(dest){
+ if(halls.has(dest))return halls.get(dest);
+ let hall=audio.createConvolver();
+ if(!impulses.has(audio)){
+  let sr=audio.sampleRate,ir=audio.createBuffer(2,Math.round(sr*2.92),sr),seed=4713;
+  for(let ch=0;ch<2;ch++){
+   let x=ir.getChannelData(ch),slow=0;
+   for(let i=Math.floor(sr*.034);i<x.length;i++){
+    seed=(Math.imul(seed,1664525)+1013904223)|0;
+    slow=.76*slow+.24*seed/2147483648;
+    x[i]=slow*Math.exp(-i/sr*2.34)
+   }
+   for(let j=1;j<6;j++)x[Math.floor(sr*(.023*j+.008*ch))]+=1.45/j
+  }
+  impulses.set(audio,ir)
+ }
+ hall.buffer=impulses.get(audio);
+ hall.connect(filter(3800)).connect(gain(.82)).connect(dest);
+ halls.set(dest,hall);return hall
+}
+function keyVoice(id,m,t,duration,h,volume,index){
+ const hz=440*2**((m-69)/12),amp=gain(0),pos=pan([-.17,.18,.04][index]||0);
+ const attack=Math.min(duration*.32,[.032,.006,.005,.003,.019,.095][id]);
+ const release=[.15,.055,.052,.08,.145,.3][id],end=t+duration+release;
+ let peak=volume*[.157,.117,.227,.143,.169,.087][id];
+ amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(peak,t+attack);
+ amp.gain.linearRampToValueAtTime(peak*[.76,.34,.85,.28,.87,.94][id],t+duration);
+ amp.gain.exponentialRampToValueAtTime(.00001,end);
+ amp.connect(pos);pos.connect(bus);
+ if(id===5)pos.connect(cathedral(bus));
+ if(band())pos.connect(gain(.38)).connect(rack().stringSend);
+ function osc(wave,frequency,detune,amount,dest,delay=0){
+  let o=audio.createOscillator();o.frequency.value=frequency;o.detune.value=detune;
+  if(typeof wave==='string')o.type=wave;else o.setPeriodicWave(wave);
+  o.connect(gain(amount)).connect(dest);o.start(t+delay);o.stop(end+.008);return o
+ }
+ function harmonic(ratios,levels){
+  const partials=new Float32Array(21);
+  ratios.forEach((n,i)=>partials[n]=levels[i]);
+  return audio.createPeriodicWave(new Float32Array(21),partials)
+ }
+ if(id<2){
+  const input=gain(1),a=filter(1200),b=filter(1200);
+  input.connect(a).connect(b).connect(amp);
+  osc('sawtooth',hz,-6,.58,input);
+  osc(id?'square':'sawtooth',hz,id?3:7,.48,input);
+  osc(id?'triangle':'square',hz/2,0,.32,input);
+  let high=hz+540+h*(id?4900:3010);
+  for(let f of [a,b]){
+   f.Q.value=f===a?(id?8:3):.2;
+   f.frequency.setValueAtTime(hz*.86,t);
+   f.frequency.exponentialRampToValueAtTime(high,t+attack);
+   f.frequency.exponentialRampToValueAtTime(Math.max(165,hz*(1.1+h)),t+duration)
+  }
+  if(id)osc('sine',tempo()/30,0,125,a.frequency);
+ }else if(id===2||id===4){
+  // Drawbar footages relative to the 16-foot fundamental.
+  const ratios=[1,3,2,4,6,8,10,12,16],settings=id===2?[6,7,8,8,5,4,3,2,4]:[7,4,8,6,3,2,1,0,1];
+  const wave=harmonic(ratios,settings.map((v,i)=>v?2**((v-8)/2)*(i>3?.48+h:1):0));
+  const rotor=gain(.86),speed=id===2?5.95:.94;
+  rotor.connect(amp);
+  let wheel=osc(wave,hz/2,0,1,rotor);
+  osc('sine',speed,0,id===2?10:5,wheel.detune);
+  osc('sine',speed,0,.36,pos.pan);
+  osc('sine',speed*.73,0,.13,rotor.gain);
+  const strike=gain(.36);strike.gain.setValueAtTime(.36,t);
+  strike.gain.exponentialRampToValueAtTime(.0001,t+Math.min(duration,.19));
+  strike.connect(amp);osc('sine',hz*(id===2?3:2),0,1,strike)
+ }else if(id===3){
+  const carrier=osc('sine',hz,0,.87,amp),depth=gain(0);
+  depth.gain.setValueAtTime(hz*(.4+h*2.6),t);
+  depth.gain.exponentialRampToValueAtTime(hz*.08,t+duration);
+  depth.connect(carrier.frequency);
+  osc('sine',hz*(index?2:3),0,1,depth);osc('triangle',hz*2,-4,.27,amp)
+ }else{
+  let principal=harmonic([1,2,3,4,5,6,8],[1,.39,.24,.13,.057,.035,.012]);
+  osc(principal,hz,-1,.69,amp);
+  osc('sine',hz*2,3,.32,amp,.013);
+  osc('sine',hz*3,-3,.105+h*.085,amp,.02);
+  if(!index)osc('sine',hz/2,1,.52,amp,.024)
+ }
+}
+function organPart(k,y,t,preview=false){
+ const id=organId(),h=1-y/1000;
+ let mask=['08','26ae','036be','0259e','06b','0'][id];
+ let change=i=>i%16===0||has(mask,i%16)||Math.abs(mid(score[i][7])-mid(score[i-1][7]))>142||
+  (i%4===0&&score[i-4]?.[7]&&Math.abs(mid(score[i][7])-mid(score[i-4][7]))>82);
+ if(!preview&&score[k-1]?.[7]&&!change(k))return false;
+ let len=preview?.58:tickLength(k);
+ if(!preview)for(let i=k+1;i<64&&score[i][7]&&!change(i);i++)len+=tickLength(i);
+ len=Math.min(len,[8,2.75,1.7,1.6,6,16][id]*15/tempo());
+ let [lead,...rest]=sectionNotes(k,.25+.54*h);
+ let pitches=[lead];
+ if(id!==1&&id!==3){
+  let extra=rest.filter(n=>n>lead&&n<=lead+12);
+  pitches.push(...extra.slice(0,id===0?1:2))
+ }
+ let parts=preview?1:score[k].filter(Boolean).length;
+ let strength=(preview?.75:Math.min(1,Math.sqrt(3/parts)))/Math.sqrt(pitches.length);
+ pitches.forEach((m,i)=>keyVoice(id,m,t+i*.004,len,h,strength,i));
+ return true
+}
+
 let previewTimer;
 async function preview(c,x,y){
  let id=generation;
@@ -880,7 +1004,8 @@ async function preview(c,x,y){
   await unlock();if(running||id!==generation)return;
   let saved=bus;bus=liveBus;
   try{
-   if(c===10)playStrings(Math.min(63,Math.floor(x*.064)),1-y/1000,audio.currentTime,.42,stringMode({mode:articulation}),.19,null,false);
+   if(c===7&&organId()!==6)organPart(Math.min(63,Math.floor(x*.064)),y,audio.currentTime,true);
+   else if(c===10)playStrings(Math.min(63,Math.floor(x*.064)),1-y/1000,audio.currentTime,.42,stringMode({mode:articulation}),.19,null,false);
    else if(c===9)hit(0,audio.currentTime,.92-.49*y/1000,band()?.tune||1,true);
    else if(c===8)hit(y<330?3:y<660?2:0,audio.currentTime,.6);
    else phrase(c,Math.min(63,Math.floor(x*.064)),y).forEach(m=>tone(c,m,audio.currentTime,.11,.52))
@@ -895,7 +1020,9 @@ function playColumn(k,t,b){
  let dots=[];
  score[k].forEach(([lo,hi],c)=>{
   let y=(lo+hi)/2,prev=score[k-1]?.[c],start=!prev||Math.abs(y-(prev[0]+prev[1])/2)>150;
-  if(c===10){
+  if(c===7&&organId()!==6){
+   if(!organPart(k,y,t))return
+  }else if(c===10){
    for(let s of stringColumns[k])if(sectionPart(s,k,t))dots.push([10,mid(s)]);
    return
   }else if(c===9){
