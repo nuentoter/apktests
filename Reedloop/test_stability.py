@@ -11,8 +11,8 @@ with sync_playwright() as pw:
  result=p.evaluate("""async()=>{
   if(typeof smooth!=='undefined')smooth=true;
   doc={...example(),radio:true,genre:2,feel:2};update();
-  let scheduled=[],orig=schedule;
-  schedule=(k,t,b)=>{scheduled.push([k,t-audio.currentTime]);orig(k,t,b)};
+  let scheduled=[],orig=radioColumn;
+  radioColumn=(k,t,b)=>{scheduled.push([k,t-audio.currentTime]);orig(k,t,b)};
   await start();
   await new Promise(r=>setTimeout(r,1000));
   tick();
@@ -20,7 +20,7 @@ with sync_playwright() as pw:
   while(performance.now()-startTime<265){}
   tick();
   await new Promise(r=>setTimeout(r,400));
-  halt();schedule=orig;
+  halt();radioColumn=orig;
   let lost=scheduled.filter(([k],i)=>k!==i%64).length;
   return [lost,Math.min(...scheduled.map(a=>a[1]))]
  }""")

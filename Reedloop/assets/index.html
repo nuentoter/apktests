@@ -257,6 +257,9 @@ body.focus:not(.stage) main{display:flex;gap:5px;padding:6px}
  #pens i svg{height:14px}
 }
 .focus main>header,.focus #style,.focus #pens{display:none}
+#diag{margin-top:10px;padding:11px;border-radius:13px;background:#eeeaf9}
+#station #health{font:12px/1.5 system-ui;white-space:pre-line;user-select:text;-webkit-user-select:text}
+#diag button{font-size:13px;background:white}
 </style>
 <main>
 <header><svg style="width:39px;height:38px" viewBox="0 0 40 40"><path stroke="#6744db" stroke-width="6" d="M4 24 Q17 -12 16 20 T36 15"/><path stroke="#f05c42" stroke-width="6" d="M5 32L33 8"/></svg><h1>Reedloop</h1><small>VIBE</small><button id=mixBtn class=push><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4v9m0 5v2M12 4v3m0 5v8M19 4v10m0 5v1M2 14h6m1-6h6m1 7h6"/></svg>Mix</button><button id=new>＋ New</button><button id=menu aria-label="Project and help">•••</button></header>
@@ -274,6 +277,9 @@ body.focus:not(.stage) main{display:flex;gap:5px;padding:6px}
 <p id=status></p>
 <div id=transport><button id=audition>Play</button><button id=dip aria-pressed=false>Dip</button><button id=quiet aria-pressed=false>Mute</button></div>
 </div>
+<div id=diag hidden><b>Playback diagnostics</b>
+<p id=health aria-live=off></p><div class=row><button id=copyStats>Copy report</button><button id=repair hidden>Restart audio</button></div>
+<p id=copyResult></p><p>Mix level measures the app signal. Smooth Radio prepares bars ahead, so edits may take a bar to reach playback.</p></div>
 <div id=scenePanel>
 <div class=caption>Stream mix</div>
 <div id=scenes role=group aria-label="Stream mix"></div>
@@ -300,7 +306,7 @@ body.focus:not(.stage) main{display:flex;gap:5px;padding:6px}
 <p>In this panel or a focused clean view, use 1–6 for mixes, D for Dip and M for Mute. In OBS, use Interact. Shortcuts work while Radio is enabled.</p>
 <p>Musical memory follows a long flute, reed, glass, buzz or bell stroke. It brings the tune back after variations and thins crowded passages. Switch it off for the 3.6 arrangement. Each arrangement plays twice. Radio takes over from Evolve while enabled.</p></details>
 <button id=saveScene>Export OBS source · HTML</button>
-<p>Tap the artwork to leave clean view. Export saves a standalone snapshot with sound. In OBS, add a Browser Source, choose Local file and select the HTML. Use Interact to start audio if prompted. Export again after edits.</p><p id=health aria-live=off></p><button id=repair hidden>Restart audio</button></dialog>
+<p>Tap the artwork to leave clean view. Export saves a standalone snapshot with sound. In OBS, add a Browser Source, choose Local file and select the HTML. Use Interact to start audio if prompted. Export again after edits.</p></dialog>
 <dialog id=mixer><header><h1>Quiet radio</h1><button class=push id=mixDone>Done</button></header>
 <label class=row>Auto mix<select id=balance class=push><option>Manual</option><option>Balanced</option><option>Voice space</option></select></label>
 <p id=mixInfo></p><p id=mixState></p>
@@ -677,7 +683,21 @@ const hints=[
  'Low, warm accompaniment with a soft kick.'
 ];
 function outputLevel(){return muted?0:dipped?.25:1}
+$('copyStats').onclick=async()=>{
+ const text='Reedloop 4.0.2 · '+$('health').textContent;
+ let ok=false;
+ try{await navigator.clipboard.writeText(text);ok=true}catch{
+  const area=document.createElement('textarea');area.value=text;area.readOnly=true;
+  area.style.cssText='position:fixed;top:0;opacity:0;user-select:text';station.append(area);
+  try{area.select();area.setSelectionRange(0,text.length);ok=document.execCommand('copy')}catch{}
+  area.remove()
+ }
+ $('copyResult').textContent=ok?'Report copied':'Press and hold the numbers to copy.'
+};
 function transportUI(){
+ $('diag').hidden=!doc.radio;
+ $('copyResult').textContent='';
+ if(!$('health').textContent)$('health').textContent='Start Radio to see the mix level.';
  $('radioBtn').textContent=muted?'Muted':dipped?'−12 dB':doc.radio?'∞ Radio':'Radio';
  $('audition').textContent=mediaPaused?'Resume':running?'Stop':'Play';
  $('dip').textContent=dipped?'Restore':'Dip';
@@ -1255,7 +1275,7 @@ $('smooth').onchange=e=>{
 };
 async function unlock(){
  if(!audio){
-  try{audio=new AudioContext(smooth?{latencyHint:'playback',sampleRate:32000}:{latencyHint:'balanced'})}
+  try{audio=new AudioContext(smooth?{latencyHint:'playback'}:{latencyHint:'balanced'})}
   catch{audio=new AudioContext()}
  }
  const ready=audio.resume();
@@ -2200,13 +2220,14 @@ function connectOutput(){
  bus=audio.createGain();
  let meter=audio.createAnalyser();
  meter.fftSize=4096;
- master(bus,audio.createDynamicsCompressor(),meter);
- const output=gain(outputLevel());meter.connect(output).connect(audio.destination);
+ const output=gain(outputLevel());
+ master(bus,audio.createDynamicsCompressor(),output);
+ output.connect(meter).connect(audio.destination);
  monitor={meter,output,data:new Float32Array(meter.fftSize),check:0,expected:[],quiet:0,first:0};
 }
 function releaseOutput(){
  const old=bus,previous=monitor;
- monitor=null;bus=null;
+ playingBar=prepared=null;monitor=null;bus=null;
  if(!old)return;
  racks.get(old)?.stop();
  old.gain.setTargetAtTime(0,audio.currentTime,.009);
@@ -2226,7 +2247,14 @@ function checkOutput(){
  if(now<m.check)return;
  m.check=now+(smooth?.085:.052);
  m.meter.getFloatTimeDomainData(m.data);
- let sounding=m.data.some(x=>Math.abs(x)>.000001);
+ let peak=0;
+ for(let x of m.data)peak=Math.max(peak,Math.abs(x));
+ const sounding=peak>.00001;
+ if(muted){m.expected.length=0;m.quiet=0}
+ const stamp=audio.getOutputTimestamp?.();
+ const outputTime=stamp?.contextTime;
+ if(outputTime>0&&outputTime!==m.stamp){m.stamp=outputTime;m.progress=performance.now()}
+ const stalled=m.progress&&performance.now()-m.progress>2000;
  if(sounding)m.quiet=0;
  while(m.expected.length&&m.expected[0]<=now-.13){
   let t=m.expected.shift();
@@ -2235,14 +2263,19 @@ function checkOutput(){
    m.quiet++
   }
  }
- if(m.quiet>=4&&now-m.first>1.45&&now-lastRepair>10){
+ if(!muted&&m.quiet>=4&&now-m.first>1.45&&now-lastRepair>10){
   lastRepair=now;rebuilds++;
   releaseOutput();connectOutput()
  }
  
- if(station.open&&now>=(m.lastUI||0)){
-  m.lastUI=now+.4;memoryUI();
-  $('health').textContent='Loop '+(1+Math.floor(cycleStep/64))+' · '+(sounding?'Audio active':'Quiet')+' · Restarts '+rebuilds+' · Skips '+skipped+' · Late '+lateBlocks+' · Missed steps '+missed+' · '+audio.sampleRate/1000+' kHz'
+ if(now>=(m.lastUI||0)){
+  m.lastUI=now+.5;if(station.open)memoryUI();
+  const state=muted?'Muted':sounding?Math.round(20*Math.log10(peak))+' dBFS':'Quiet';
+  $('health').textContent='Loop '+(1+Math.floor(cycleStep/64))+' · Mix '+state+' · '+audio.sampleRate/1000+' kHz'+
+    '\n'+(band()?.name||'Classic')+' · '+tempo()+' BPM · '+(smooth?'Smooth':'Live')+
+    '\nBuffered bars '+renderCount+' · Fallbacks '+fallbacks+
+    '\nRestarts '+rebuilds+' · Skips '+skipped+' · Late '+lateBlocks+' · Missed steps '+missed+
+    '\nOutput clock '+(!m.progress?'unavailable':stalled?'stalled':'advancing')+' · '+audio.state
  }
 }
 
@@ -2263,6 +2296,59 @@ function recoverClock(deadline){
   radioMix(next)
  }
 }
+// Prepare one bar at a time. Only the synchronous graph construction borrows
+// the sequencer globals. The browser renders the private graph asynchronously.
+let prepared=null,playingBar=null,rendering=false,renderCount=0,fallbacks=0;
+function prepareBar(at){
+ if(rendering||!smooth||!doc.radio||drag||mediaPaused)return;
+ if(clean&&pairReady&&at%256===0)return;
+ const saved={audio,bus,pass,phase,monitor,marks,clockSlot,running,grayOwns};
+ const job={at,doc,generation,second,paired:clean&&pairReady,dots:[],expected:[]};
+ prepared=job;rendering=true;
+ try{
+  const sr=32000,bar=240/tempo();
+  audio=new OfflineAudioContext(2,Math.ceil(sr*(bar+2)),sr);
+  bus=audio.createGain();bus.connect(audio.destination);
+  monitor={expected:job.expected};marks=[];running=false;
+  radioStep(at);
+  let t=0;
+  for(let n=0;n<16;n++){
+   const k=(at+n)%64,b=tickLength(k);
+   schedule(k,t,b);job.dots.push(marks[n].dots);t+=b
+  }
+  audio.startRendering().then(buffer=>{
+   if(job===prepared)job.buffer=buffer
+  }).catch(()=>{if(job===prepared)prepared=null}).finally(()=>{rendering=false})
+ }catch{prepared=null;rendering=false}
+ finally{({audio,bus,pass,phase,monitor,marks,clockSlot,running,grayOwns}=saved)}
+}
+function radioColumn(k,t,b){
+ if(k%16===0){
+  const j=prepared;
+  playingBar=prepared=null;
+  if(smooth&&doc.radio){
+   if(j?.buffer&&j.at===cycleStep&&j.generation===generation&&j.doc===doc&&j.second===second&&j.paired===(clean&&pairReady)&&!drag){
+    const src=audio.createBufferSource(),env=gain(1);
+    src.buffer=j.buffer;
+    const end=t+j.buffer.duration;
+    env.gain.setValueAtTime(1,end-.15);env.gain.linearRampToValueAtTime(0,end);
+    src.connect(env).connect(bus);src.start(t);
+    playingBar={dots:j.dots,at:cycleStep};
+    for(const delta of j.expected)monitor.expected.push(t+delta);
+    renderCount++
+   }else if(cycleStep>0)fallbacks++
+  }
+ }
+ if(playingBar&&cycleStep-playingBar.at<16){
+  marks.push({k,t,b,dots:playingBar.dots[k%16]});
+  if(marks.length>32)marks.shift()
+ }else schedule(k,t,b);
+ if(k%16===1&&smooth&&doc.radio){
+  const at=cycleStep+15,id=generation;
+  setTimeout(()=>{if(running&&id===generation&&cycleStep<=at)prepareBar(at)},0)
+ }
+}
+
 function tick(){
  if(!running||!bus||mediaPaused)return;
  const now=audio.currentTime;
@@ -2272,7 +2358,7 @@ function tick(){
  while(next<horizon){
  let b=tickLength(step);
  radioBoundary(next);
-  try{schedule(step,next,b)}
+  try{radioColumn(step,next,b)}
   catch(e){
    skipped++;
    if(skipped<=3)console.warn('Skipped column',step,e);
@@ -2314,7 +2400,7 @@ function halt(){
  if(ink===8)$('role').textContent='↓ Sparse · Busy ↑';
  $('listen').textContent='Play';generation++;running=false;muted=dipped=false;transportUI();clearInterval(timer);cancelAnimationFrame(frame);marks=[];
  fx.clearRect(0,0,ov.width,ov.height);$('play').classList.remove('playing');$('play').textContent='▷ Play';
- releaseOutput();$('mixState').textContent='';$('repair').hidden=true;$('health').textContent='';$('resume').hidden=true
+ releaseOutput();$('mixState').textContent='';$('repair').hidden=true;$('resume').hidden=true
 }
 function master(input,comp,dest){
  // Preset headroom, tonal balance and gentle glue compression.
@@ -2346,7 +2432,7 @@ async function start(loop=0){
  if(nativeRadio)syncService();else if(window.Device)Device.awake(true);
  await unlock();if(id!==generation)return;
  audioHint();
- lastDraw=-1;lateBlocks=missed=rebuilds=skipped=0;lastRepair=-Infinity;lastResume=performance.now();
+ $('health').textContent='Starting…';renderCount=fallbacks=0;lastDraw=-1;lateBlocks=missed=rebuilds=skipped=0;lastRepair=-Infinity;lastResume=performance.now();
  connectOutput();
  cycleStep=doc.radio?loop*64:0;phase=pass=0;step=doc.radio?0:Math.max(0,score.findIndex(s=>s.some(Boolean)));next=audio.currentTime+.095;tick();timer=setInterval(tick,24);animate()
  }catch{halt();say('Audio unavailable. Tap Play again.')}

@@ -1,4 +1,4 @@
-# Reedloop Vibe 4.0.1
+# Reedloop Vibe 4.0.2
 
 An offline musical sketchbook. Open assets/index.html in a modern browser or use the Android app. The Vibe package installs alongside original Reedloop. Its Vibe2 JSON drawings are separate from classic sequencer projects.
 
@@ -161,3 +161,11 @@ The scheduler keeps the original audio clock grid after a delayed callback. If a
 Smooth playback requests a 32 kHz context with playback buffering, falling back to the browser default if unsupported. The longer queue can delay edits slightly. Turn it off under Mix for the original sound quality. Changing this option recreates the audio context.
 
 Run test_clock.py to simulate an hour of delayed callbacks per genre and mode, then monitor one minute of live DnB Radio. Set BLOCKS to the number of ten-second intervals for longer runs. The clock test checks scheduling against the audio context. It cannot detect glitches at the phone speaker or Bluetooth output.
+
+## 4.0.2 • Buffered Radio
+
+Mix → Smooth playback enables advance rendering during Infinite radio. Playback uses the device-selected output rate. After the opening bar, the editor prepares a stereo bar at 32 kHz with two seconds of release audio. Unavailable or obsolete bars fall back to live synthesis. The queue holds only one upcoming bar. This trades some edit responsiveness for fewer simultaneous real-time sources. Long effects may decay differently across bar boundaries. Dip, mute and stop stay on the live output path. Turn Smooth playback off for fully live editing.
+
+Open Radio and enable Infinite radio. Playback diagnostics appears below the play controls. Copy report captures the latest reading, which remains after stopping. The peak in dBFS is measured after the app volume control. The output timestamp, where available, indicates whether the browser reports output progress. Neither confirms audible speaker output. Restart audio recreates the audio context.
+
+Run test_buffered.py for 14 loops of fast Radio, signal sampling, mute and report retention. test_stability.py measures the live column clock separately from offline rendering. test_clock.py counts sources created on the live context only.
