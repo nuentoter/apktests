@@ -1,4 +1,4 @@
-# Reedloop Vibe 4.2
+# Reedloop Vibe 4.3
 
 An offline musical sketchbook. Open assets/index.html in a modern browser or use the Android app. The Vibe package installs alongside original Reedloop. Its Vibe2 JSON drawings are separate from classic sequencer projects.
 
@@ -187,3 +187,8 @@ Open Gallery in the editor header. Give the current sketch a title or leave it b
 Undo returns to the previous canvas during the session. Restore previous canvas at the bottom of Gallery keeps the last different nonempty canvas replaced by opening a gallery drawing. This single recovery slot survives restart. Gallery uses IndexedDB on this device. Clearing app data or uninstalling may erase it. Open each drawing you want to back up, then choose Gallery → Files & help → Export.
 
 Run python test_gallery.py with Playwright and Chromium for restart, filtering, favorites, recovery and editing tests.
+
+## Radio playlists in 4.3
+Save drawings to Gallery, then open Radio playlists. Add drawings or favorites, arrange or shuffle the order, and choose 2, 4, 8 or 16 loops per drawing. Save list keeps the order on this device. Play list also works with unsaved changes. Lists reference Gallery entries and skip deleted drawings. Deleting a list leaves its drawings intact.
+
+Radio repeats the queue with each drawing's genre, tempo and mix. Synth only and screen-off settings apply to the session. Back and Next cue a change at a bar boundary. Tap the artwork to show or hide controls. Stop restores the working drawing. Run python test_playlist.py for the mobile browser transition and persistence checks.

@@ -299,6 +299,33 @@ body.focus:not(.stage) main{display:flex;gap:5px;padding:6px}
 #editEntry .danger{color:#a32140}
 #editEntry p{font-size:14px;overflow-wrap:anywhere}
 #gallery #emptyGallery{padding:25px 10px;text-align:center;font-size:14px;color:#71687b}
+#lists{width:min(95vw,510px);padding:0 15px 16px;overflow:auto;background:#f8f5ee}
+#lists header{position:sticky;top:0;background:#f8f5ee;z-index:2;padding:10px 0}
+#lists button,#onAir button{font-size:13px;padding:0 9px;min-height:40px}
+#lists button[hidden],#onAir[hidden]{display:none}
+#lists #listPicker{flex:1;text-align:left;min-width:0}
+#lists h2{font-size:16px}
+#lists p{font-size:13px;color:#655779}
+#listDeck,#onAir{background:linear-gradient(115deg,#392b57,#1c1a2d);color:white;padding:13px;border-radius:16px;margin:12px 0}
+#listDeck input{font:16px system-ui;user-select:text;-webkit-user-select:text;width:100%;border:none;padding:10px;border-radius:10px}
+#listDeck label{margin:5px 0;font-size:14px}
+#listDeck select,#listDeck button{color:#261e3e}
+#listDeck select{background:#ffffff1c;color:#fff;min-width:64px}
+#listDeck option{color:#222}
+#lists #playList{background:#ff987a}
+#lists .record{display:flex;gap:4px;align-items:center;padding:7px 0;border-bottom:1px solid #e5ded5}
+.record img{width:46px;height:41px;object-fit:cover;border-radius:8px}
+.record div,#onAir .row>div{flex:1;min-width:0}
+.record b,.record span,#onAir b,#onAir span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px}
+.record span,#onAir span{font-size:11px;margin-top:3px;opacity:.83}
+#lists .record button{padding:0;min-width:35px;font-size:18px}
+#lists .record .addTrack{width:50px;font-size:13px;color:#482989;background:#e6dafa}
+#lists #dropList{color:#9b2546}
+#gallery #galleryLists,#station #radioLists{background:#e5ddfa;color:#472e87;width:100%;margin-top:8px}
+#onAir{position:fixed;bottom:5px;margin:0;left:50%;transform:translateX(-50%);width:min(96vw,420px);box-shadow:0 4px 22px #1115}
+#onAir .row+.row{margin-top:9px}
+#onAir button{background:#ffffff20;flex:1}
+#onAir #endList{background:#ff987a;color:#271a25;flex:none}
 </style>
 <main>
 <header><svg style="width:39px;height:38px" viewBox="0 0 40 40"><path stroke="#6744db" stroke-width="6" d="M4 24 Q17 -12 16 20 T36 15"/><path stroke="#f05c42" stroke-width="6" d="M5 32L33 8"/></svg><h1>Reedloop</h1><small>VIBE</small><button id=mixBtn class=push><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4v9m0 5v2M12 4v3m0 5v8M19 4v10m0 5v1M2 14h6m1-6h6m1 7h6"/></svg>Mix</button><button id=new>＋ New</button><button id=menu aria-label="Gallery">Gallery</button></header>
@@ -309,10 +336,31 @@ body.focus:not(.stage) main{display:flex;gap:5px;padding:6px}
 <footer><button id=play>▷ Play</button><button id=remix><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path stroke-width="3" d="M8 8h.1M12 12h.1M16 16h.1"/></svg>Remix</button><select id=feel aria-label="Tempo"><option>Drift</option><option>Groove</option><option>Rush</option></select></footer>
 </main>
 <div hidden id=exitNotice>Tap the artwork to return</div><button hidden id=resume>Tap to start audio</button>
+<dialog id=lists aria-labelledby=listsTitle>
+<header><h1 id=listsTitle>Radio playlists</h1><button class=push id=listsDone>Done</button></header>
+<div class=row><select id=listPicker aria-label="Saved playlist"><option value="">New playlist</option></select><button id=freshList>＋ New</button></div>
+<div id=listDeck>
+<input id=listTitle maxlength=55 aria-label="Playlist title" placeholder="Playlist name">
+<label class=row>Loops per drawing<select id=listLoops class=push><option>2</option><option selected>4</option><option>8</option><option>16</option></select></label>
+<div class=row><button id=storeList>Save list</button><button id=playList>Play list</button></div>
+</div>
+<p id=listNotice role=status></p>
+<div class=row><strong id=queuedCount>Up next</strong><button id=mixOrder class=push>Shuffle order</button></div>
+<div id=listOrder></div>
+<div class=row><h2>From Gallery</h2><button class=push id=includeStars>Add favorites</button></div>
+<div id=listChoices></div>
+<p>Playback repeats in order. Each drawing uses its saved genre, speed and mix. Radio’s Synth only, backdrop and screen-off settings apply to the whole session. Tap the art to show controls.</p>
+<button id=dropList hidden>Delete playlist</button>
+</dialog>
+<div id=onAir hidden>
+<div class=row><div><b id=trackName></b><span id=trackInfo></span></div><button id=endList class=push>Stop</button></div>
+<div class=row><button id=prevTrack>Back</button><button id=trackDip>Dip</button><button id=trackMute>Mute</button><button id=nextTrack>Next</button></div>
+</div>
 <dialog id=gallery aria-labelledby=galleryTitle>
 <header><h1 id=galleryTitle>Gallery</h1><button class=push id=galleryFiles>Files & help</button><button id=galleryDone>Done</button></header>
 <form class=capture id=saveDrawing><label for=drawingName>Save a copy of the current drawing</label>
 <div class=row><input id=drawingName maxlength=60 placeholder="Drawing name" autocomplete=off><button id=storeDrawing>Save</button></div></form>
+<button id=galleryLists>Radio playlists</button>
 <div class=tools><input type=search id=findDrawing placeholder="Title or genre" aria-label="Search by title or genre"><button id=favorites aria-pressed=false>★ Favorites</button></div>
 <p role=status id=feedback></p>
 <p id=emptyGallery hidden></p><div id=tiles></div>
@@ -332,7 +380,7 @@ body.focus:not(.stage) main{display:flex;gap:5px;padding:6px}
 <p id=status></p>
 <div id=transport><button id=audition>Play</button><button id=dip aria-pressed=false>Dip</button><button id=quiet aria-pressed=false>Mute</button></div>
 </div>
-<div id=diag hidden><b>Playback diagnostics</b>
+<button id=radioLists>Gallery playlists</button><div id=diag hidden><b>Playback diagnostics</b>
 <p id=health aria-live=off></p><div class=row><button id=copyStats>Copy report</button><button id=repair hidden>Restart audio</button></div>
 <p id=copyResult></p><p>Mix level measures the app signal. Smooth Radio prepares bars ahead, so edits may take a bar to reach playback.</p></div>
 <div id=scenePanel>
@@ -654,12 +702,13 @@ $('memory').onchange=e=>commit({...doc,memory:e.target.checked});
 
 function radioBoundary(t){
  radioStep(cycleStep);
- if(cycleStep%64===0){
+ if(session?step===0:cycleStep%64===0){
   switchDrawing(!!(clean&&pairReady&&doc.radio&&pass%4>=2));
   if(t>=audio.currentTime-.04)radioMix(t)
  }
 }
 function radioStep(total){
+ if(session)total=total-session.base+(session.round||0)*128;
  pass=doc.radio?Math.floor(total/128):0;
  phase=band()?(doc.radio?pass%4:doc.evolve!==false?Math.floor(total/64)%4:0):0
 }
@@ -752,7 +801,7 @@ const hints=[
 ];
 function outputLevel(){return muted?0:dipped?.25:1}
 $('copyStats').onclick=async()=>{
- const text='Reedloop 4.0.2 · '+$('health').textContent;
+ const text='Reedloop 4.3 · '+$('health').textContent;
  let ok=false;
  try{await navigator.clipboard.writeText(text);ok=true}catch{
   const area=document.createElement('textarea');area.value=text;area.readOnly=true;
@@ -791,7 +840,7 @@ function selectScene(i){
  if(!doc.radio||i===(doc.scene||0))return;
  // Don't rebuild the drawing, audio graph or undo history during a performance.
  doc={...doc,scene:i};
- if(!embedded)try{localStorage.vibe=JSON.stringify(doc)}catch{say('Mix changed for this session only')}
+ if(!embedded&&!session)try{localStorage.vibe=JSON.stringify(doc)}catch{say('Mix changed for this session only')}
  if(bus&&running){
   const t=audio.currentTime;
   mixGraphs.get(bus)?.lines.forEach(line=>line.part.gain.cancelScheduledValues(t));
@@ -819,6 +868,7 @@ $('audition').onclick=()=>{
 $('dip').onclick=()=>changeOutput('dip');
 $('quiet').onclick=()=>changeOutput('mute');
 document.addEventListener('keydown',e=>{
+ if(session&&['1','2','3','4','5','6'].includes(e.key))return;
  if(!doc.radio||(!station.open&&!clean)||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.matches?.('select,input:not([type=checkbox]),textarea'))return;
  const key=e.key.toLowerCase();
  if(/^[1-6]$/.test(key))selectScene(Number(key)-1);
@@ -848,9 +898,10 @@ $('showStage').onclick=()=>{
  $('exitNotice').hidden=false;setTimeout(()=>$('exitNotice').hidden=true,2300)
 };
 function leaveStage(){
+ if(session){$('onAir').hidden=!$('onAir').hidden;return}
  if(!embedded&&clean){stage(false);stationUI();if(muted||dipped){station.showModal();station.scrollTop=0}}
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape')leaveStage()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(session)halt();else leaveStage()}});
 $('paper').addEventListener('click',()=>{
  if(!clean)return;
  if(!embedded)leaveStage();
@@ -1164,7 +1215,7 @@ function update(){
  if(running&&bus&&(modeled!==!!doc.synth||playingGenre!==doc.genre||mixGraphs.get(bus)?.organ!==organId())){halt();start()}
  roleUI();
  $('undo').disabled=!past.length;$('redo').disabled=!future.length;$('feel').selectedIndex=doc.feel;
- if(!embedded)try{localStorage.vibe=JSON.stringify(doc)}catch{say('Storage full. Export your sketch.')}
+ if(!embedded&&!session)try{localStorage.vibe=JSON.stringify(doc)}catch{say('Storage full. Export your sketch.')}
  paint()
 }
 function commit(d){
@@ -1193,6 +1244,155 @@ async function galleryStore(mode,action){
   catch(e){tx.abort();reject(e);return}
   tx.oncomplete=()=>resolve(req?.result)
  })
+}
+// Saved queues hold Gallery IDs only. Playback takes a private snapshot.
+let session=null,queue=[],library=[],lists=[],pendingDelete=false;
+const listDialog=$('lists'),listKey='reedloop.playlists.v1';
+function listMessage(text){$('listNotice').textContent=text;pendingDelete=false;$('dropList').textContent='Delete playlist'}
+function listButtons(){
+ $('playList').disabled=$('storeList').disabled=!queue.length;
+ $('mixOrder').disabled=queue.length<2;
+ $('queuedCount').textContent=queue.length+' queued';
+ $('dropList').hidden=!$('listPicker').value
+}
+function drawQueue(){
+ const box=$('listOrder');box.replaceChildren();
+ queue.forEach((item,index)=>{
+  const row=trackRow(item);
+  for(const [label,description,shift] of [['↑','Move up',-1],['↓','Move down',1],['×','Remove',0]]){
+   const key=document.createElement('button');key.textContent=label;
+   key.setAttribute('aria-label',description+' '+item.name);
+   key.disabled=!!shift&&!queue[index+shift];
+   key.onclick=()=>{
+    queue.splice(index,1);if(shift)queue.splice(index+shift,0,item);
+    drawQueue();listMessage('Save list to keep changes.')
+   };row.append(key)
+  }
+  box.append(row)
+ });
+ listButtons()
+}
+function trackRow(item){
+ const row=document.createElement('div');row.className='record';
+ row.innerHTML='<img alt="" loading=lazy><div><b></b><span></span></div>';
+ row.querySelector('img').src=item.image;
+ row.querySelector('b').textContent=item.name;
+ row.querySelector('span').textContent=item.genre+' · '+item.bpm+' BPM';
+ return row
+}
+function pickList(){
+ const selected=lists.find(l=>l.id===$('listPicker').value);
+ $('listTitle').value=selected?.title||'';
+ $('listLoops').value=selected?.loops||4;
+ queue=(selected?.ids||[]).map(id=>library.find(e=>e.id===id)).filter(Boolean);
+ drawQueue();
+ listMessage(!library.length?'Save a drawing in Gallery first.':selected&&selected.ids.length!==queue.length?'Missing drawings skipped. Save to update the list.':'Add drawings below. The list repeats until stopped.')
+}
+function refreshPicker(id){
+ $('listPicker').replaceChildren(new Option('New playlist',''));
+ for(const list of lists)$('listPicker').add(new Option(list.title,list.id));
+ $('listPicker').value=id;pickList()
+}
+async function openLists(){
+ if(busy||embedded)return;
+ $('listsDone').disabled=true;listDialog.showModal();listDialog.scrollTop=0;
+ listDialog.inert=true;
+ try{
+  library=(await galleryStore('readonly',cards=>cards.getAll())).sort((a,b)=>b.time-a.time);
+  lists=JSON.parse(localStorage.getItem(listKey)||'[]');
+  const box=$('listChoices');box.replaceChildren();
+  for(const item of library){
+   const row=trackRow(item),button=document.createElement('button');
+   button.textContent='Add';button.className='addTrack';
+   button.onclick=()=>{queue.push(item);drawQueue();listMessage('Added '+item.name)};
+   row.append(button);box.append(row)
+  }
+  $('includeStars').disabled=!library.some(e=>e.star);
+  refreshPicker(lists[0]?.id||'')
+ }catch{listMessage('Could not load local playlists. Try reopening Gallery.')}
+ finally{listDialog.inert=false;$('listsDone').disabled=false}
+}
+$('galleryLists').onclick=$('radioLists').onclick=openLists;
+$('listsDone').onclick=()=>listDialog.close();
+$('freshList').onclick=()=>{$('listPicker').value='';pickList()};
+$('listPicker').onchange=pickList;
+$('includeStars').onclick=()=>{
+ queue.push(...library.filter(e=>e.star&&!queue.includes(e)));drawQueue();listMessage('Favorites added.')
+};
+$('mixOrder').onclick=()=>{
+ for(let i=queue.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]}
+ drawQueue();listMessage('Order shuffled. Save list to keep it.')
+};
+function persistLists(items,id,message){
+ try{localStorage.setItem(listKey,JSON.stringify(items))}
+ catch{listMessage('Storage full. Playlist was not saved.');return}
+ lists=items;refreshPicker(id);listMessage(message)
+}
+$('storeList').onclick=()=>{
+ const id=$('listPicker').value||Date.now()+'-'+seed();
+ const title=$('listTitle').value.trim()||'Playlist '+(lists.length+1);
+ persistLists([{id,title,ids:queue.map(e=>e.id),loops:+$('listLoops').value},...lists.filter(l=>l.id!==id)],id,'Playlist saved.')
+};
+$('dropList').onclick=()=>{
+ if(!pendingDelete){listMessage('Delete this list? Gallery drawings will stay.');pendingDelete=true;$('dropList').textContent='Confirm delete';return}
+ const rest=lists.filter(l=>l.id!==$('listPicker').value);
+ persistLists(rest,rest[0]?.id||'','Playlist deleted.')
+};
+$('playList').onclick=async()=>{
+ if(!queue.length||session)return;
+ listDialog.inert=true;
+ try{
+  const tracks=[];
+  for(const card of queue){
+   const data=parse(await galleryStore('readonly',(_,projects)=>projects.get(card.id)));
+   tracks.push({name:card.name,data})
+  }
+  if(!listDialog.open)return;
+  halt();listDialog.close();gallery.close();station.close();
+  session={original:doc,tracks,index:0,loops:+$('listLoops').value,base:0,jump:0};
+  loadTrack(0);stage(true);$('onAir').hidden=false;await start()
+ }catch{if(session)halt();listMessage('Could not open a track. Reopen the list to refresh Gallery.')}
+ finally{listDialog.inert=false}
+};
+function loadTrack(index){
+ const s=session,item=s.tracks[index];
+ s.index=index;s.base=cycleStep||0;s.round=s.visits?.[index]||0;
+  s.visits??=[];s.visits[index]=s.round+1;s.jump=0;
+ doc={...item.data,radio:true,background:s.original.background,synth:s.original.synth};
+ playingGenre=doc.genre;pairReady=false;second=false;
+ $('trackName').textContent=item.name;
+ paint()
+}
+function showTrack(){
+ if(!session)return;
+ const s=session;
+ $('trackInfo').textContent=(s.index+1)+' / '+s.tracks.length+' · '+$('genre').options[doc.genre].text+' · '+tempo()+' BPM · '+(s.jump?'Queued':'Loop '+(1+Math.floor((cycleStep-s.base)/64))+'/'+s.loops);
+ $('trackMute').textContent=muted?'Unmute':'Mute';$('trackDip').textContent=dipped?'Restore':'Dip'
+}
+function cueTrack(direction){
+ if(!session)return;
+ session.jump=direction;showTrack()
+}
+$('prevTrack').onclick=()=>cueTrack(-1);
+$('nextTrack').onclick=()=>cueTrack(1);
+$('trackMute').onclick=()=>{changeOutput('mute');showTrack()};
+$('trackDip').onclick=()=>{changeOutput('dip');showTrack()};
+$('endList').onclick=()=>halt();
+function advanceList(t){
+ const s=session;if(!s)return;
+ if(!cycleStep){s.base=0;showTrack();return}
+ const elapsed=cycleStep-s.base;
+ if(!s.jump&&elapsed<s.loops*64){if(elapsed%64===0)showTrack();return}
+ // Finish the old instrument tails on the same output clock, then retire that graph.
+ const old=bus,stamp=audio.currentTime;
+ old.gain.setValueAtTime(1,t);old.gain.linearRampToValueAtTime(0,t+.38);
+ setTimeout(()=>{racks.get(old)?.stop();old.disconnect()},Math.max(0,t-stamp+.45)*1000);
+ playingBar=prepared=null;
+ loadTrack((s.index+(s.jump||Math.floor(elapsed/(64*s.loops)))+s.tracks.length)%s.tracks.length);
+ bus=audio.createGain();master(bus,audio.createDynamicsCompressor(),monitor.output);
+ bus.gain.setValueAtTime(.72,t);bus.gain.linearRampToValueAtTime(1,t+.11);
+ step=0;showTrack();ripples=[];
+ if(art.animate)art.animate([{opacity:.25},{opacity:1}],{duration:420})
 }
 function thumbnail(){
  const paper=document.createElement('canvas');paper.width=320;paper.height=208;
@@ -2571,6 +2771,7 @@ let prepared=null,playingBar=null,rendering=false,renderCount=0,fallbacks=0;
 function prepareBar(at){
  if(rendering||!smooth||!doc.radio||drag||mediaPaused)return;
  if(clean&&pairReady&&at%256===0)return;
+ if(session&&(session.jump||at-session.base>=64*session.loops))return;
  const saved={audio,bus,pass,phase,monitor,marks,clockSlot,running,grayOwns};
  const job={at,doc,generation,second,paired:clean&&pairReady,dots:[],expected:[]};
  prepared=job;rendering=true;
@@ -2582,7 +2783,7 @@ function prepareBar(at){
   radioStep(at);
   let t=0;
   for(let n=0;n<16;n++){
-   const k=(at+n)%64,b=tickLength(k);
+   const k=(at+n-(session?.base||0))%64,b=tickLength(k);
    schedule(k,t,b);job.dots.push(marks[n].dots);t+=b
   }
   audio.startRendering().then(buffer=>{
@@ -2605,7 +2806,7 @@ function radioColumn(k,t,b){
     playingBar={dots:j.dots,at:cycleStep};
     for(const delta of j.expected)monitor.expected.push(t+delta);
     renderCount++
-   }else if(cycleStep>0)fallbacks++
+   }else if(cycleStep>(session?.base||0))fallbacks++
   }
  }
  if(playingBar&&cycleStep-playingBar.at<16){
@@ -2625,6 +2826,7 @@ function tick(){
  recoverClock(now+.012);
  const horizon=now+(smooth?(doc.radio?.72:.55):(doc.radio?.48:.36));
  while(next<horizon){
+ if(session&&step%16===0)advanceList(next);
  let b=tickLength(step);
  radioBoundary(next);
   try{radioColumn(step,next,b)}
@@ -2661,6 +2863,10 @@ function animate(){
  frame=requestAnimationFrame(animate)
 }
 function halt(){
+ if(session){
+  doc=session.original;session=null;$('onAir').hidden=true;
+  stage(false);syncPair();paint();roleUI()
+ }
  pass=phase=0;switchDrawing(false);ripples=[];lastMark=null;
  if(mediaPaused&&audio)audio.resume().catch(()=>{});
  mediaPaused=false;$('continueRadio').hidden=true;
