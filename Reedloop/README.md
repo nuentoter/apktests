@@ -1,4 +1,4 @@
-# Reedloop Vibe 4.0.2
+# Reedloop Vibe 4.1
 
 An offline musical sketchbook. Open assets/index.html in a modern browser or use the Android app. The Vibe package installs alongside original Reedloop. Its Vibe2 JSON drawings are separate from classic sequencer projects.
 
@@ -169,3 +169,13 @@ Mix → Smooth playback enables advance rendering during Infinite radio. Playbac
 Open Radio and enable Infinite radio. Playback diagnostics appears below the play controls. Copy report captures the latest reading, which remains after stopping. The peak in dBFS is measured after the app volume control. The output timestamp, where available, indicates whether the browser reports output progress. Neither confirms audible speaker output. Restart audio recreates the audio context.
 
 Run test_buffered.py for 14 loops of fast Radio, signal sampling, mute and report retention. test_stability.py measures the live column clock separately from offline rendering. test_clock.py counts sources created on the live context only.
+
+## 4.1 • Steelpan and three new genres
+
+Steelpan is the blue marker at the bottom right of the phone palette. Tap for a single pitched strike. A continuous stroke follows the genre rhythm and changes register with height. Mix has a separate Steelpan fader. Black Drums and gray Kick keep their own controls. Steelpan uses a synthesized mallet attack and four independently decaying tones. The original 11 instrument indices and six genre indices are unchanged. Older drawings retain their mixer and effect settings.
+
+- Lo-fi uses 74 BPM, swung sevenths, worn electric keys and filtered cassette echoes.
+- Dungeon synth uses 88 BPM, pipe melodies, harp figures, frame drum rhythms and stone hall reflections.
+- Dark ambient uses 60 BPM, slow drones, distant metal and drifting delays.
+
+Run test_steelpan.py to check migration, drawing, independent muting, pitch and buffered playback. Run demo_genres.py with Chromium, Playwright and ffmpeg for four eight-second clips. The solo is followed by the same picture in each new genre in the order above.

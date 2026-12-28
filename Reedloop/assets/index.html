@@ -40,7 +40,7 @@ canvas,#overlay{position:absolute;width:100%;height:100%;touch-action:none}
 #hint{position:absolute;inset:44% 0 auto;text-align:center;color:#8d867c;line-height:1.65}
 nav{gap:3px}#width{min-width:48px}#width i{border-radius:50%;background:currentColor}
 .on,#menu,#new,select{background:#e7e3da}
-#pens{display:grid;grid-template-columns:repeat(11,1fr);gap:3px}
+#pens{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
 #pens button{padding:0;min-width:0;display:grid;justify-items:center;gap:6px;font-weight:600;font-size:clamp(9px,2.48vw,13px)}
 #pens i{display:block;background:var(--ink);width:clamp(21px,6.5vw,39px);aspect-ratio:1;border-radius:50%;box-shadow:inset 0 -3px #0001}
 #pens .chosen i{outline:2px solid #232333;outline-offset:3px}
@@ -170,7 +170,7 @@ nav svg{width:20px;height:20px}
 #erase.on,#focus[aria-pressed=true]{background:#cdb4ff;color:#20192f}
 #role{color:#eae1fd;font-size:12px;line-height:1.25}
 #organMenu,#bowStyle{width:100%;flex:1;margin:auto}
-#pens{gap:5px;display:grid;grid-template-columns:repeat(11,minmax(0,1fr))}
+#pens{gap:5px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
 #pens button{position:relative;width:100%;gap:4px;padding:5px 2px;border-radius:11px;font-size:11px;color:#e5e1f0;min-height:48px}
 #pens i{width:100%;height:25px;border-radius:8px;aspect-ratio:auto;box-shadow:inset 0 0 0 1px #fff3;display:grid;place-items:center}
 #pens i svg{width:30px;height:19px;color:white;stroke-width:2.3;filter:drop-shadow(0 1px 1px #15132d44)}
@@ -197,7 +197,7 @@ dialog input[type=checkbox]{accent-color:#6845bf}
 @media(max-width:600px){
  #pens{grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
  #pens button{grid-column:span 2;min-height:46px;font-size:11px;padding:3px;gap:2px}
- #pens button:nth-child(7){grid-column:2/span 2}
+ #pens button:nth-child(7){grid-column:span 2}
  #pens i{height:24px}
 }
 @media(max-width:390px){
@@ -260,10 +260,15 @@ body.focus:not(.stage) main{display:flex;gap:5px;padding:6px}
 #diag{margin-top:10px;padding:11px;border-radius:13px;background:#eeeaf9}
 #station #health{font:12px/1.5 system-ui;white-space:pre-line;user-select:text;-webkit-user-select:text}
 #diag button{font-size:13px;background:white}
+#pens button:last-child{font-size:10px}
+@media(max-width:350px){#pens button:last-child{font-size:9px}}
+@media(min-width:601px) and (max-width:779px) and (min-height:530px){
+ #pens{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
 </style>
 <main>
 <header><svg style="width:39px;height:38px" viewBox="0 0 40 40"><path stroke="#6744db" stroke-width="6" d="M4 24 Q17 -12 16 20 T36 15"/><path stroke="#f05c42" stroke-width="6" d="M5 32L33 8"/></svg><h1>Reedloop</h1><small>VIBE</small><button id=mixBtn class=push><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4v9m0 5v2M12 4v3m0 5v8M19 4v10m0 5v1M2 14h6m1-6h6m1 7h6"/></svg>Mix</button><button id=new>＋ New</button><button id=menu aria-label="Project and help">•••</button></header>
-<div class=row id=style><select id=genre aria-label="Genre"><option>80s Synthwave</option><option>Psytrance</option><option>DnB / Jungle</option><option>IDM</option><option>Trip Hop</option><option>Classic</option></select><strong id=tempo></strong><button id=radioBtn class=push><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 8q-4 4 0 8M15 8q4 4 0 8M6 4q-8 8 0 16M18 4q8 8 0 16M12 12h.1"/></svg>Radio</button><button id=guide>FX + Roles</button></div>
+<div class=row id=style><select id=genre aria-label="Genre"><option>80s Synthwave</option><option>Psytrance</option><option>DnB / Jungle</option><option>IDM</option><option>Trip Hop</option><option>Classic</option><option>Lo-fi</option><option>Dungeon synth</option><option>Dark ambient</option></select><strong id=tempo></strong><button id=radioBtn class=push><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 8q-4 4 0 8M15 8q4 4 0 8M6 4q-8 8 0 16M18 4q8 8 0 16M12 12h.1"/></svg>Radio</button><button id=guide>FX + Roles</button></div>
 <div id=paper><canvas id=art></canvas><canvas id=overlay></canvas><div id=hint hidden><b>Draw your first sound</b><br>Choose a color, then make a mark.</div><div id=toast hidden></div></div>
 <nav><button id=undo aria-label=Undo><svg viewBox="0 0 24 24"><path d="M9 4L3 10l6 6M4 10h11a5 5 0 010 10h-3"/></svg></button><button id=redo aria-label=Redo><svg style="transform:scaleX(-1)" viewBox="0 0 24 24"><path d="M9 4L3 10l6 6M4 10h11a5 5 0 010 10h-3"/></svg></button><select hidden id=organMenu aria-label="Organ sound"></select><span id=role></span><select id=bowStyle aria-label="Strings articulation" hidden><option>Auto</option><option>Bow</option><option>Pluck</option><option>Stab</option></select><button id=erase class=push aria-label="Erase whole strokes"><svg viewBox="0 0 24 24"><path d="M3 14L15 2l7 7-11 11H9zM9 8l7 7M9 20h13"/></svg></button><button id=width aria-label="Marker thickness"><i></i></button><button id=focus aria-label="Expand drawing canvas" aria-pressed=false><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button></nav>
 <section id=pens></section>
@@ -327,8 +332,8 @@ body.focus:not(.stage) main{display:flex;gap:5px;padding:6px}
 const embedded=document.documentElement.dataset.show;
 const template=embedded||window.Device?'':'<!doctype html>'+document.documentElement.outerHTML;
 const $=id=>document.getElementById(id),art=$('art'),ctx=art.getContext('2d'),ov=$('overlay'),fx=ov.getContext('2d');
-const names=['Flute','Reed','Glass','Buzz','Bass','Bell','Keys','Organ','Drums','Kick','Strings'];
-const colors=['#009f91','#ef6143','#4286ed','#e4498c','#6942ca','#f7ac13','#76ac34','#aa5231','#28263f','#92959e','#90143f'];
+const names=['Flute','Reed','Glass','Buzz','Bass','Bell','Keys','Organ','Drums','Kick','Strings','Steelpan'];
+const colors=['#009f91','#ef6143','#4286ed','#e4498c','#6942ca','#f7ac13','#76ac34','#aa5231','#28263f','#92959e','#90143f','#0079a8'];
 const clamp=(x,max=1)=>Math.max(0,Math.min(x,max)),seed=()=>Math.floor(Math.random()*2147483647);
 // Each row describes one ensemble. Steps are hexadecimal sixteenths.
 const bands=[
@@ -353,7 +358,18 @@ const bands=[
  masks:['0368d','7be','6e','3b','069','bf','06b','0'],
  kicks:['06a','039b'],sn:'4c',hats:'02468ace',tune:.83}
 ];
-bands.forEach(b=>b.roles.push("Kick pulse"));
+bands[6]={name:'Lo-fi',bpm:74,swing:.19,root:41,changes:[[3,6,2,5],[5,3,0,4]],
+ roles:['Answer','Accent','Sparkle','Texture','Sub','Accent','Chords','Pad','Brush kit'],
+ masks:['36b','7e','6b','8','079','d','06b','0'],tune:.77};
+bands[7]={name:'Dungeon synth',bpm:88,swing:.025,root:38,changes:[[0,5,3,4],[0,2,6,0]],
+ roles:['Lead','Answer','Arpeggio','Drone','Pulse','Accent','Pad','Pad','Frame drums'],
+ masks:['047ac','68e','048c','0','08','c','08','0'],tune:.68};
+bands[8]={name:'Dark ambient',bpm:60,swing:0,root:36,changes:[[0,0,5,0],[0,3,0,6]],
+ roles:['Texture','Drone','Accent','Drone','Drone','Sparkle','Pad','Drone','Distant pulses'],
+ masks:['8','0','c','0','0','a','0','0'],tune:.58};
+// Reuse the mellow kit and master voicings while giving each genre its own score.
+const family=()=>[0,1,2,3,4,5,4,0,4][doc.genre];
+bands.forEach(b=>b.roles.push("Kick pulse","Strings","Mallets"));
 const band=()=>bands[doc.genre];
 const tempo=()=>band()?Math.round(band().bpm*[.9,1,1.1][doc.feel]):[76,102,148][doc.feel];
 function roleUI(){
@@ -361,8 +377,8 @@ function roleUI(){
  $('genre').selectedIndex=doc.genre;
  $('role').hidden=ink===10||ink===7;
  organMenu.hidden=ink!==7;organMenu.selectedIndex=doc.organ||0;
- organMenu.options[0].textContent='Auto · '+(doc.genre===0?'Analog':organNames[doc.genre]);$('bowStyle').hidden=ink!==10;
- $('bowStyle').options[0].textContent='Auto · '+stringRoles[doc.genre];
+ organMenu.options[0].textContent='Auto · '+(doc.genre===0?'Analog':organNames[doc.genre>=6?[4,5,5][doc.genre-6]:doc.genre]);$('bowStyle').hidden=ink!==10;
+ $('bowStyle').options[0].textContent='Auto · '+stringRoles[doc.genre>=6?[4,5,1][doc.genre-6]:doc.genre];
  $('tempo').textContent=tempo()+' BPM';
  $('role').textContent=ink===8?'↓ Sparse · Busy ↑':names[ink]+(b?' · '+b.roles[ink]:'');
  $('roles').replaceChildren();
@@ -377,8 +393,9 @@ function roleUI(){
  names.forEach((n,c)=>{
   let row=document.createElement('div');row.style.setProperty('--ink',colors[c]);
   if(c===7){row.textContent='Organ · '+organNames[organId()]+'\n'+organTips[organId()];$('roles').append(row);return}
-  if(c===10){row.textContent='Strings · '+stringRoles[doc.genre]+'\n'+stringDetails[doc.genre];$('roles').append(row);return}
-  row.textContent=n+' · '+(b?b.roles[c]:'Classic')+(b?'\n'+(c===9?(['Analog','Piston','Break','Digital','Felt'][doc.genre]):c===8?kits[doc.genre]:patches[doc.genre][c][0]):'');$('roles').append(row)
+  if(c===11){row.textContent='Steelpan · Pitched mallets\nTap for one note or draw a line for a rhythmic phrase.';$('roles').append(row);return}
+  if(c===10){row.textContent='Strings · '+stringRoles[doc.genre>=6?[4,5,1][doc.genre-6]:doc.genre]+'\n'+stringDetails[doc.genre>=6?[4,5,1][doc.genre-6]:doc.genre];$('roles').append(row);return}
+  row.textContent=n+' · '+(b?b.roles[c]:'Classic')+(b?'\n'+(c===9?(['Analog','Piston','Break','Digital','Felt',null,'Soft','Hide','Deep'][doc.genre]):c===8?kits[doc.genre]:patches[doc.genre][c][0]):'');$('roles').append(row)
  })
 }
 function progression(options,a,b){
@@ -388,7 +405,7 @@ function progression(options,a,b){
 function chord(k){
  const b=band(),scale=[0,2,3,5,7,8,10],degree=progression(b.changes,51,doc.genre)[k>>4];
  let root=b.root+pick([-2,0,2],52,doc.genre);
- return (doc.genre===4?[0,2,4,6]:doc.genre===3?[0,2,4,8]:[0,2,4]).map(n=>root+scale[(degree+n)%7]+12*Math.floor((degree+n)/7))
+ return (doc.genre===8?[0,4,8]:[4,6].includes(doc.genre)?[0,2,4,6]:doc.genre===3?[0,2,4,8]:[0,2,4]).map(n=>root+scale[(degree+n)%7]+12*Math.floor((degree+n)/7))
 }
 function voicing(c,k,y){
  const b=band(),role=b.roles[c],tri=chord(k),j=k%16,h=1-y/1000;
@@ -403,13 +420,14 @@ function voicing(c,k,y){
   if(role==='Octaves')return [bass+(j%4===2?(j===14&&h>.36?7:12):0)];
   if(doc.genre===2)return [bass+(h>.65&&j>=8?7:0)];
   if(doc.genre===4)return [bass+(j===0?0:h>.69?12:h>.33?7:0)];
+  if(doc.genre>=6)return [bass+(h>.73?12:0)];
   if(role==='Rolling')return [bass+(j===15&&h>.65?7:0)];
   return [bass+(h>.77?12:h>.44&&j%8!==0?7:0)]
  }
  const pos=Math.round(h*3);
  if(doc.genre===1&&c===7)return [tri[0]+12];
  if(c===7||role==='Chords'||role==='Stabs'){
-  if(doc.genre===4&&c===6){
+  if([4,6].includes(doc.genre)&&c===6){
    let notes=tri.map(n=>{while(n<49+h*7)n+=12;return n}).sort((a,b)=>a-b);
    return notes
   }
@@ -600,7 +618,7 @@ function variant(tag,n=pass){
 }
 function radioLevel(i){
  if(!doc.radio)return 1;
- let level=levelsByScene[doc.scene||0][i];
+ let level=levelsByScene[doc.scene||0][i===11?5:i];
  if(!pass||i===8||i===9)return level;
  let motif=pass%8,contrast=[1,.87,1,.68,.92,.76,.95,1][motif];
  let anchor=[4,6,7,10].includes(i);
@@ -849,6 +867,11 @@ const stories=[
  ['Clockwork','Five- and seven-step figures drift against the beat. Cross gold and blue lines over a brown pad, then dot in black.'],
  ['Bristol dusk','Late snares, loose hats and electric piano sevenths. Try low purple, short green chords and a single teal arc.']
 ];
+stories[6]=['Window seat','Draw green chords and a blue steelpan line over a low black groove.'];
+stories[7]=['Keep at dusk','Pair a teal pipe melody with brown organ and low frame drums.'];
+stories[8]=['Still water','Layer slow pink and purple drones with widely spaced steelpan dots.'];
+melodyOrder.push([0,1,2,5,3],[0,1,2,5,3],[2,0,5,1,3]);
+motifSteps.push([0,3,6,10],[0,4,7,12],[0,5,10]);
 function maskFor(c,k){
  let pattern=baseMask(c,k);
  if(!pass||c===4||c===7)return pattern;
@@ -861,6 +884,9 @@ function maskFor(c,k){
 }
 function baseMask(c,k){
  let j=k>>4,g=doc.genre;
+ if(g===6&&c===6)return ['06b','09','06','3a'][(phase+j)%4];
+ if(g===7&&c===0)return ['047ac','038b','048c','07a'][(phase+j)%4];
+ if(g===8&&c===2)return ['c','6','a','e'][(phase+j)%4];
  if(g===0){
   if(c===3)return ['08b','36a','06b','08e'][j];
   if(c===2&&phase===2)return '048c';
@@ -934,6 +960,7 @@ const pockets=[
  '0k 4s cs ak 2h 8h 6k eh 4h ah 7g 0h 6h bh dg fo',
  '0k 8s 4h ch 6k eh 2h ah 4s cs 7g 0h bh 8h 3h ft'
 ].map(s=>s.split(' '));
+pockets.push(...['0k cs 4s 7k 2h ah 6h eh 9k 4h bg dh 3g 8h fo 5h','0k 8t 4t cs 6h et ak 2h 7t bh 3h 9g dh 5t fh 1h','0k at 8k 4t eh 6t 2h ch 9g 7h 3t 5h bt dh 1h fh'].map(x=>x.split(' ')));
 const thresholds=[0,0,19,29,38,46,54,60,66,71,75,79,83,87,91,95];
 function complexity(y){return Math.round(clamp(1-y/1000)*100)}
 function densityText(y){
@@ -1005,13 +1032,14 @@ function arrange(c,k,y,t,b,start){
  let notes=voicing(c,k,y);
  let gate=({Rolling:.91,Octaves:1.47,Stabs:1.32,Glitch:.59,Sub:5,Pad:15,Drone:15,Chords:5,Texture:3,Lead:3.7,Arpeggio:1.75,Answer:2.6})[role]||2;
  // Keep releases within chord boundaries and stop at the end of the ink.
- if(doc.genre===4&&c===6)gate=7;
+ if([4,6].includes(doc.genre)&&c===6)gate=7;
+ if(doc.genre===8)gate=14;
  if(doc.genre===2&&c===4)gate=9;
  if(doc.genre===1&&c===3)gate=1.53;
  let span=1;
  while(span<gate&&j+span<16&&score[k+span]?.[c]&&!has(mask,j+span))span++;
  gate=Math.min(gate,span);
- let lag=doc.genre===4&&c!==4?.009+.011*random(c,k):0;
+ let lag=[4,6].includes(doc.genre)&&c!==4?.009+.011*random(c,k):0;
  let seconds=15/tempo()*gate;
  let brightness=clamp(.19+.48*(1-y/1000)+.19*(k%32)/31+[0,.08,-.16,.15][phase]);
  notes.forEach((m,i)=>voice(c,m,t+lag+i*(doc.genre===4?.012:.004),b,volume/Math.sqrt(notes.length),seconds/b,brightness));
@@ -1052,8 +1080,8 @@ function parse(s){
  if(d.synth!==undefined&&typeof d.synth!=='boolean')throw Error();
  if(d.balance!==undefined&&![0,1,2].includes(d.balance))throw Error();
  if(d.calm!==undefined&&typeof d.calm!=='boolean')throw Error();
- if(d.levels!==undefined&&(!Array.isArray(d.levels)||d.levels.length!==11||!d.levels.every(x=>Number.isInteger(x)&&x>=0&&x<=120)))throw Error();
- if(d.organ!==undefined&&(!Number.isInteger(d.organ)||d.organ<0||d.organ>7))throw Error();if(d.evolve!==undefined&&typeof d.evolve!=='boolean')throw Error();if(d.fx!==undefined&&(!Array.isArray(d.fx)||d.fx.length!==5||!d.fx.every(x=>Number.isInteger(x)&&x>=0&&x<=100)))throw Error();if(d.genre===undefined)d.genre=5;if(!Number.isInteger(d.genre)||d.genre<0||d.genre>5)throw Error();
+ if(d.levels!==undefined&&(!Array.isArray(d.levels)||![11,12].includes(d.levels.length)||!d.levels.every(x=>Number.isInteger(x)&&x>=0&&x<=120)))throw Error();
+ if(d.organ!==undefined&&(!Number.isInteger(d.organ)||d.organ<0||d.organ>7))throw Error();if(d.evolve!==undefined&&typeof d.evolve!=='boolean')throw Error();if(d.fx!==undefined&&(!Array.isArray(d.fx)||![5,9].includes(d.fx.length)||!d.fx.every(x=>Number.isInteger(x)&&x>=0&&x<=100)))throw Error();if(d.genre===undefined)d.genre=5;if(!Number.isInteger(d.genre)||d.genre<0||d.genre>8)throw Error();
  if(d.format!=='Vibe2'||!Number.isInteger(d.seed)||![0,1,2].includes(d.feel)||!Array.isArray(d.lines)||d.lines.length>3000)throw Error();
  for(let l of d.lines)if((l.style!==undefined&&![0,1,2,3].includes(l.style))||!Number.isInteger(l.c)||!colors[l.c]||!Number.isInteger(l.w)||l.w<1||l.w>100||!Array.isArray(l.p)||l.p.length%2||!l.p.length||!l.p.every(x=>Number.isInteger(x)&&x>=0&&x<=1000))throw Error();
  return d
@@ -1073,7 +1101,7 @@ function amount(v){
 $('evolve').onchange=e=>commit({...doc,evolve:e.target.checked});
 $('depth').oninput=e=>amount(+e.target.value);
 $('depth').onchange=e=>{
- let fx=(doc.fx||Array(5).fill(75)).slice();fx[doc.genre]=+e.target.value;commit({...doc,fx})
+ let fx=(doc.fx||Array(9).fill(75)).slice();while(fx.length<9)fx.push(75);fx[doc.genre]=+e.target.value;commit({...doc,fx})
 };
 $('gesture').onchange=e=>commit({...doc,gesture:e.target.checked});
 function update(){
@@ -1115,11 +1143,12 @@ $('focus').onclick=()=>{
  $('focus').querySelector('path').setAttribute('d',active?'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5':'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5')
 };
 const penSymbols=['M2 11Q9 -5 16 11T30 11','M2 15L9 5V15L16 5V15L23 5V15L30 5','M2 11H8L12 4L17 18L21 11H30','M2 15V6H9V15H16V6H23V15H30','M2 14Q9 4 16 11T30 8','M2 16H7Q10 16 11 9Q16 -3 21 9Q22 16 25 16H30','M4 5V16M10 5V12M16 5V16M22 5V12M28 5V16','M4 16V11M10 16V6M16 16V3M22 16V6M28 16V11','M3 9H29V16H3ZM8 5L14 9M24 5L18 9','M2 11H8L11 3L16 18L20 11H30','M2 8Q9 1 16 8T30 8M2 14Q9 7 16 14T30 14'];
+penSymbols.push('M3 7H29Q28 18 16 18T3 7ZM11 3L15 10M25 3L21 10');
 function choose(c){
  ink=c;roleUI();eraser=false;$('erase').setAttribute('aria-pressed',false);$('erase').classList.remove('on');nib();
  [...$('pens').children].forEach((b,i)=>(b.classList.toggle('chosen',i===c),b.setAttribute('aria-pressed',i===c)))
 }
-names.forEach((n,c)=>{let b=document.createElement('button');b.innerHTML='<i><svg aria-hidden=true viewBox="0 0 32 22"><path d="'+penSymbols[c]+'"></path></svg></i>'+n;b.style.setProperty('--ink',colors[c]);b.onclick=()=>{choose(c);if(c===7)say(organTips[organId()]);if(c===10)say("Low cello · high violin · choose a stroke style");if(c===9)say('Gray · steady kick · higher hits harder');if(c===8)say('Low = sparse · High = busy')};$('pens').append(b)});
+names.forEach((n,c)=>{let b=document.createElement('button');b.innerHTML='<i><svg aria-hidden=true viewBox="0 0 32 22"><path d="'+penSymbols[c]+'"></path></svg></i>'+n;b.style.setProperty('--ink',colors[c]);b.onclick=()=>{choose(c);if(c===11)say('Steelpan · tap a note or draw a phrase');if(c===7)say(organTips[organId()]);if(c===10)say("Low cello · high violin · choose a stroke style");if(c===9)say('Gray · steady kick · higher hits harder');if(c===8)say('Low = sparse · High = busy')};$('pens').append(b)});
 $('erase').onclick=()=>{if(eraser)return choose(ink);eraser=true;$('pens').children[ink].setAttribute('aria-pressed',false);$('erase').setAttribute('aria-pressed',true);$('erase').classList.add('on');$('pens').children[ink].classList.remove('chosen');say('Touch a stroke to erase it')};
 $('width').onclick=()=>{size=(size+1)%4;choose(ink)};
 function path(l){
@@ -1381,7 +1410,7 @@ const patches=[
  ['Rotary','st',2,-6,.63,68,1600,720,.74,1]
  ]
 ];
-const kits=['Gated machine','Piston kick','Sliced kit','Micro kit','Dust kit'];
+const kits=['Gated machine','Piston kick','Sliced kit','Micro kit','Dust kit',null,'Brush kit','Frame kit','Low toms'];
 const effects=[
  ['Midnight','Stereo chorus, driven bass, gated snare and a dark dotted echo.',3,.33,2650,.22,2.6],
  ['Orbit','Resonant sweeps, moving stereo echoes and tight percussion.',3,.42,4600,.38,1.5],
@@ -1389,6 +1418,36 @@ const effects=[
  ['Fracture','Stepped digital distortion and staggered short reflections.',1.5,.38,5900,.08,1.8],
  ['After hours','Soft saturation, tape wobble and a low-passed slapback.',1,.32,1380,.31,2.4]
 ];
+patches[6]=[
+ ['Air flute','st',2,-6,.18,66,1730,710,.44,0],
+ ['Muted reed','tw',3,-5,.1,32,1410,630,.33,1],
+ ['Toy keys','ss',3.02,2,.31,4,2800,770,.13,0],
+ ['Tape pad','ts',1,-8,.6,120,1320,570,.62,1],
+ ['Round bass','st',2,2,.32,9,690,140,.52,0],
+ ['Felt chime','ss',2.69,1,.21,6,2950,1070,.08,0],
+ ['Worn tines','st',2,5,.46,9,2350,440,.26,0],
+ ['Soft wheel','ts',1,4,.38,61,1430,600,.68,1]];
+patches[7]=[
+ ['Wooden pipe','ts',2,2,.34,27,3250,1510,.67,1],
+ ['Shawm','wa',1,-5,.24,40,1950,930,.63,1],
+ ['Harp','ts',3,-3,.38,4,3450,740,.12,2],
+ ['Hurdy drone','aw',.5,6,.56,92,1400,610,.75,1],
+ ['Bowed bass','ta',2,-6,.42,33,990,235,.7,1],
+ ['Tower bell','ss',2.73,4,.44,4,4170,1310,.31,1],
+ ['Choir','st',1,-9,.72,180,1880,1020,.8,2],
+ ['Abbey','tw',2,4,.2,83,1550,940,.76,1]];
+patches[8]=[
+ ['Fog','ss',1,-10,.62,260,1520,640,.74,0],
+ ['Distant horn','ta',.5,-8,.33,370,820,470,.81,1],
+ ['Ice','ss',2.01,5,.42,106,2350,990,.63,1],
+ ['Underflow','at',1,8,.66,420,750,320,.81,1],
+ ['Deep sine','ss',2,-2,.18,210,440,115,.88,0],
+ ['Metal dust','ss',3.96,1,.27,115,2370,740,.34,1],
+ ['Haze','ts',1,6,.6,310,1090,530,.8,1],
+ ['Vault','st',.5,5,.54,345,960,530,.78,1]];
+effects[6]=['Cassette','Soft drive, filtered repeats and slow pitch drift.',1.6,.27,1460,.24,2.9];
+effects[7]=['Stone hall','Wide, dark reflections around pipes and bells.',3.5,.4,2120,.8,1.36];
+effects[8]=['Abyss','Long, slowly shifting echoes over a dry low end.',5,.44,1020,1.2,1.15];
 const racks=new WeakMap();
 function gain(v){let a=audio.createGain();a.gain.value=v;return a}
 function filter(freq,type='lowpass'){
@@ -1422,18 +1481,20 @@ function rack(){
   if(i!==4||g===0)p.connect(gain(i===4?.35:1)).connect(sum);
   return a
  });
- let color=filter(g===4?2200:g===0?3100:6200);
+ let color=filter(g>=6?[1900,3200,1200][g-6]:g===4?2200:g===0?3100:6200);
  sum.connect(color).connect(saturate(drive,g===3)).connect(gain(.32)).connect(wet);
  if(g===1)mod(color.frequency,.53,3500);
  let echo=filter(330,'highpass');send.connect(echo);
  for(let i=1;i<=3;i++){
-  let tap=audio.createDelay(5);
+  let tap=audio.createDelay(6);
   tap.delayTime.value=15/tempo()*delay*(g===3?[0,1,1.5,3.5][i]:i);
   echo.connect(tap).connect(filter(cut/i)).connect(pan(i%2?-.69:.69)).connect(gain(mix*Math.pow(.53,i-1))).connect(wet);
   if(g===4)mod(tap.delayTime,.71,.0025);
+  if(g===6)mod(tap.delayTime,.39,.003);
+  if(g===8)mod(tap.delayTime,.085,.009);
   if(g===1)mod(tap.delayTime,1.3,.0014)
  }
- if(g===0||g===4)for(let side of [-1,1]){
+ if(g===0||g===4||g===6||g===8)for(let side of [-1,1]){
   let d=audio.createDelay(.1);d.delayTime.value=g===0?.019:.007;
   mod(d.delayTime,side<0?.32:.49,g===0?.003:.0012);
   send.connect(d).connect(pan(side)).connect(gain(g===0?.48:.29)).connect(wet)
@@ -1450,21 +1511,21 @@ function rack(){
   }
  }
  reverb.buffer=ir;
- drum.connect(filter(350,'highpass')).connect(reverb).connect(gain(g===0?.64:.31)).connect(wet);
+ (g===7||g===8?send:drum).connect(filter(350,'highpass')).connect(reverb).connect(gain(g===0?.64:.31)).connect(wet);
  }
  if(g===2||g===4)drum.connect(gain(2.5)).connect(saturate(4,false)).connect(filter(g===4?2300:6700)).connect(gain(.48)).connect(wet);
  r={id,inputs,wet,stringSend:send,stop(){lfos.forEach(o=>o.stop());wet.disconnect();racks.delete(dest)}};
  racks.set(dest,r);return r
 }
 // All instrument paths pass through a strip before the dry mix and effects sends.
-const defaultLevels=[86,80,71,65,74,66,86,80,42,46,84];
+const defaultLevels=[86,80,71,65,74,66,86,80,42,46,84,74];
 const mixGraphs=new WeakMap(),roomBuffers=new WeakMap();
-const valueFor=i=>(doc.levels||defaultLevels)[i];
-const channels=[8,9,4,0,1,2,3,5,6,7,10];
+const valueFor=i=>doc.levels?.[i]??defaultLevels[i];
+const channels=[8,9,4,0,1,2,3,5,6,7,10,11];
 // Plan a beat ahead from the ink. No microphone, audio polling or extra filters.
 
-const cuts=[190,148,205,98,29,240,90,72,58,33,68];
-const presence=[-1.7,1,-2.6,-3.1,1.5,-3,1.2,-1.4,-3,-1.5,-1.3];
+const cuts=[190,148,205,98,29,240,90,72,58,33,68,150];
+const presence=[-1.7,1,-2.6,-3.1,1.5,-3,1.2,-1.4,-3,-1.5,-1.3,-1.8];
 const profile=()=>doc.balance??1;
 function activeCount(k){
  if(!profile())return score[k].filter(Boolean).length;
@@ -1473,7 +1534,7 @@ function activeCount(k){
  return Math.max(1,n)
 }
 function mixPlan(k){
- let mode=profile(),weights=Array(11).fill(0);
+ let mode=profile(),weights=Array(12).fill(0);
  // Keep the gray pulse consistent when black ink contains kick hits.
  for(let j=k;j<Math.min(64,k+4);j++){
   score[j].forEach((v,c)=>{
@@ -1485,7 +1546,7 @@ function mixPlan(k){
  }
  let mass=weights.reduce((a,w)=>a+w,0);
  let busy=clamp((mass-2)/7),low=clamp(weights[4]+.55*weights[9]);
- let melody=clamp(weights[0]+weights[1]+weights[2]+weights[3]+weights[5]);
+ let melody=clamp(weights[0]+weights[1]+weights[2]+weights[3]+weights[5]+weights[11]);
  let beds=clamp((weights[6]+weights[7]+weights[10])*.5);
  let voice=mode===2;
  let trim=mode&&mass?(.95*clamp(mass)*clamp((3-mass)/1.5)-2.6*busy)-(voice?2.5:0):0;
@@ -1584,7 +1645,7 @@ function space(dest){
   }
   return send
  }
- const reverb=audio.createConvolver(),g=doc.genre,sr=audio.sampleRate;
+ const reverb=audio.createConvolver(),g=family(),sr=audio.sampleRate;
  if(!roomBuffers.has(audio))roomBuffers.set(audio,[]);
  let table=roomBuffers.get(audio),roomKey=g+(smooth?6:0);
  if(!table[roomKey]){
@@ -1614,7 +1675,7 @@ function strip(i){
  let input=gain(1),trim=gain(valueFor(i)/100),duck=gain(1);
  let highpass=filter(cuts[i],'highpass');
  highpass.Q.value=-3;
- let tone=shelf('peaking',[2900,1400,3800,2650,176,4650,470,355,3300,92,245][i],presence[i]);
+ let tone=shelf('peaking',[2900,1400,3800,2650,176,4650,470,355,3300,92,245,2150][i],presence[i]);
  // Shared resonances per instrument, independent of polyphony.
  let body=input;
  if(i===10){
@@ -1633,8 +1694,8 @@ function strip(i){
  let part=gain(radioLevel(i)),balance=gain(1);duck.connect(balance).connect(part);
  if(!fx&&i<7)part.connect(pan([-.17,.21,-.27,.09,0,.31,-.14][i])).connect(dest);
  else part.connect(dest);
- if(i!==4&&i!==9)part.connect(gain([.39,.3,.43,.16,0,.41,.31,.14,.1,0,.35][i])).connect(graph.room);
- if(fx&&i===10)part.connect(gain(i===7?.32:.22)).connect(fx.stringSend);
+ if(i!==4&&i!==9)part.connect(gain([.39,.3,.43,.16,0,.41,.31,.14,.1,0,.35,.31][i])).connect(graph.room);
+ if(fx&&(i===10||i===11))part.connect(gain(i===7?.32:.22)).connect(fx.stringSend);
  if(i===7&&organId()===5)part.connect(cathedral(bus));
  graph.count++;graph.lines[i]={input,trim,duck,part,balance,highpass,tone};
  return input
@@ -1767,7 +1828,7 @@ function voice(c,m,t,b,g,gate,brightness=.55){
    o.detune.linearRampToValueAtTime(det-3,t+len)
   }
   if(!i&&c===6){
-   let tine=audio.createOscillator(),index=gain(hz*.61);tine.frequency.value=hz*[2,3,2,4,2,2][genre];
+   let tine=audio.createOscillator(),index=gain(hz*.61);tine.frequency.value=hz*[2,3,2,4,2,2,2,3,2][genre];
    index.gain.setValueAtTime(hz*(.22+.51*brightness),t);index.gain.exponentialRampToValueAtTime(.1,t+Math.min(.33,len));
    tine.connect(index).connect(o.frequency);tine.start(t);tine.stop(t+len)
   }
@@ -1788,7 +1849,7 @@ function voice(c,m,t,b,g,gate,brightness=.55){
  }
 }
 function kitHit(src,a,i,t){
- let out=strip(i===0?9:8),g=doc.genre;
+ let out=strip(i===0?9:8),g=family();
  let cutoff=[8400,11500,12800,10200,5100][g];
  let eq=filter(cutoff);eq.Q.value=i>=4?-4:-2;
  const bright=.72+.28*clamp(a.gain.value*3.3);
@@ -1855,7 +1916,7 @@ function hit(i,t,level,rate=1,gray=false){
  if(i===3&&level>.35)level*=clockSlot%16===12?1.035:.95;
  const digital=[0,1,3].includes(doc.genre),v=velocity(level);
  let idx=36*Number(digital)+6*i+2*v+alt;
- let human=[.0015,.0007,.003,.002,.008,.004][doc.genre];
+ let human=[.0015,.0007,.003,.002,.008,.004][family()];
  if(i!==0)t+=human*random(clockSlot+phase*64,i*3+alt);
  let src=audio.createBufferSource(),a=gain(1);
  src.buffer=kitBuffers[idx];
@@ -1907,7 +1968,7 @@ function sectionNotes(k,h){
  let dest=40+37*h,nearest=pool.reduce((a,n)=>Math.abs(n-dest)<Math.abs(a-dest)?n:a);
  return [nearest,...pool.filter(n=>n!==nearest).sort((a,b)=>Math.abs(a-nearest)-Math.abs(b-nearest))]
 }
-function stringMode(s){return s.mode||[1,1,3,2,1,1][doc.genre]}
+function stringMode(s){return s.mode||[1,1,3,2,1,1,1,1,1][doc.genre]}
 function stringAt(k,id){return stringColumns[k]?.find(x=>x.id===id)}
 function mid(s){return Array.isArray(s)?(s[0]+s[1])/2:(s.lo+s.hi)/2}
 function leadNote(s,k){return sectionNotes(k,1-mid(s)/1000)[0]}
@@ -1939,7 +2000,7 @@ function sectionPart(s,k,t){
  return true
 }
 function playStrings(k,h,t,duration,mode,level,before,single){
- let g=doc.genre,[main,...others]=sectionNotes(k,h),notes=[main];
+ let g=family(),[main,...others]=sectionNotes(k,h),notes=[main];
  let wide=[0,1,2,5].includes(g);
  if(mode!==2&&!single&&wide){
   let harmony=others.find(m=>Math.abs(m-main)>=5&&Math.abs(m-main)<=9);
@@ -1961,7 +2022,7 @@ function playStrings(k,h,t,duration,mode,level,before,single){
  })
 }
 function stringVoice(m,t,duration,mode,level,balance,previous,k){
- const pluck=mode===2,stab=mode===3,genre=doc.genre;
+ const pluck=mode===2,stab=mode===3,genre=family();
  let hz=440*2**((m-69)/12);
  let bank=activeStrings.filter(a=>a.pluck===pluck);
  let patch=bank.reduce((a,b)=>Math.abs(Math.log2(a.hz/hz))<=Math.abs(Math.log2(b.hz/hz))?a:b);
@@ -2030,7 +2091,7 @@ const organTips=[
  'Pedal, principal and flute ranks in a vaulted room. Hold a low line to hear the pedal.',
  'Use the previous version’s Organ sound and rhythm.'
 ];
-function organId(){return (doc.organ||0)===0?doc.genre:doc.organ-1}
+function organId(){return (doc.organ||0)===0?([0,1,2,3,4,5,4,5,5][doc.genre]):doc.organ-1}
 const organMenu=$('organMenu');
 for(let name of ['Auto',...organNames])organMenu.add(new Option(name));
 organMenu.onchange=()=>{let organ=organMenu.selectedIndex;commit({...doc,organ});say(organTips[organId()]);if(!running)preview(7,0,540)};
@@ -2148,6 +2209,34 @@ function organPart(k,y,t,preview=false){
  return true
 }
 
+// Pitched steelpan. A short mallet transient excites separately decaying modes.
+const panPatterns=['036ac','26ae','037ad','05be','36b','048b','36a','48c','a'];
+function steelPitch(k,y){
+ const scale=band()?chord(k):[0,2,4,7,9].map(d=>pick([48,50,53,55,57],99,44)+d);
+ const tones=[];
+ for(let n=55;n<=81;n++)if(scale.some(m=>(n-m)%12===0))tones.push(n);
+ const turn=pass&&k%4?pick([-1,0,1],k,pass):0;
+ return tones[clamp(Math.round((1-y/1000)*(tones.length-1))+turn,tones.length-1)]
+}
+function steel(k,y,t,preview=false){
+ const row=score[k][11],prev=score[k-1]?.[11];
+ if(!preview&&prev&&row.pen===prev.pen&&!has(panPatterns[doc.genre],k%16))return false;
+ const m=steelPitch(k,y),hz=440*2**((m-69)/12);
+ const touch=(k%4===0?1:.86)*(.91+.09*random(k+447,m));
+ const peak=.142*touch*(preview?1:Math.sqrt(3/Math.max(3,activeCount(k))));
+ const ring=[.78,.46,.5,.44,1,1.1,.92,1.4,2.5][doc.genre];
+ const out=pan((m-68)*.019);out.connect(strip(11));
+ transient(out,t,.042,hz*3.7,peak*.23);
+ for(const [ratio,level,decay] of [[1,1,1],[2.008,.48,.62],[3.012,.22,.37],[4.36,.16,.095]]){
+  const o=audio.createOscillator(),a=gain(0),end=t+ring*decay;
+  o.frequency.value=hz*ratio;
+  o.detune.setValueAtTime(12*touch,t);o.detune.linearRampToValueAtTime(0,t+.031);
+  a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(peak*level,t+.003);
+  a.gain.exponentialRampToValueAtTime(.00001,end);
+  o.connect(a).connect(out);o.start(t);o.stop(end+.005)
+ }
+ return true
+}
 let previewTimer;
 async function preview(c,x,y){
  let id=generation;
@@ -2155,7 +2244,8 @@ async function preview(c,x,y){
   await unlock();if(running||id!==generation)return;
   let saved=bus;bus=liveBus;
   try{
-   if(c===7&&organId()!==6)organPart(Math.min(63,Math.floor(x*.064)),y,audio.currentTime,true);
+   if(c===11)steel(Math.min(63,Math.floor(x*.064)),y,audio.currentTime,true);
+   else if(c===7&&organId()!==6)organPart(Math.min(63,Math.floor(x*.064)),y,audio.currentTime,true);
    else if(c===10)playStrings(Math.min(63,Math.floor(x*.064)),1-y/1000,audio.currentTime,.42,stringMode({mode:articulation}),.19,null,false);
    else if(c===9)hit(0,audio.currentTime,.92-.49*y/1000,band()?.tune||1,true);
    else if(c===8)hit(0,audio.currentTime,.63,band()?.tune||1);
@@ -2182,7 +2272,8 @@ function playColumn(k,t,b){
    if(score[k-1]?.[c]||score[k+1]?.[c])return
   }
   let y=(lo+hi)/2,prev=score[k-1]?.[c],start=!prev||Math.abs(y-(prev[0]+prev[1])/2)>150;
-  if(c===7&&organId()!==6){
+  if(c===11){if(!steel(k,y,t))return}
+  else if(c===7&&organId()!==6){
    if(!organPart(k,y,t))return
   }else if(c===10){
    let section=stringColumns[k];
@@ -2404,7 +2495,7 @@ function halt(){
 }
 function master(input,comp,dest){
  // Preset headroom, tonal balance and gentle glue compression.
- const g=doc.genre;
+ const g=family();
  comp.threshold.value=[-16,-15,-15,-17,-18,-16][g];
  comp.ratio.value=[2.1,2.3,2.2,1.9,1.85,1.7][g];
  comp.attack.value=.014;comp.release.value=[.18,.11,.13,.15,.24,.21][g];comp.knee.value=14;

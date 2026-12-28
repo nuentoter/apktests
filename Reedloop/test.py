@@ -135,7 +135,7 @@ with sync_playwright() as pw:
  assert isolation[0]<.00001 and min(isolation[1:])>.01
  counts=ev("""()=>{
  const out=[];
- for(let genre=0;genre<6;genre++){
+ for(let genre=0;genre<9;genre++){
   doc={...blank(),genre,seed:42};
   let totals=[];
   for(let h=0;h<=100;h++){
@@ -153,8 +153,8 @@ with sync_playwright() as pw:
  const old=blank();delete old.genre;
  if(parse(JSON.stringify(old)).genre!==5)throw Error('2.0 migration');
  let report=[];
- for(let genre=0;genre<6;genre++){
-  doc={...blank(),genre,seed:4210,lines:names.map((_,c)=>({c,w:17,p:[0,c*97,500,990-c*98,1000,c*97]}))};
+ for(let genre=0;genre<9;genre++){
+  doc={...blank(),genre,seed:4210,lines:names.map((_,c)=>({c,w:17,p:[0,c*84,500,990-c*86,1000,c*84]}))};
   update();
   let sr=32000,b=15/tempo(),t=0;
   audio=new OfflineAudioContext(2,Math.ceil(sr*(b*64+1)),sr);bus=audio.createGain();

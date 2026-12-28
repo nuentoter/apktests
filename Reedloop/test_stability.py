@@ -26,10 +26,10 @@ with sync_playwright() as pw:
  }""")
  print('Out of sequence, minimum scheduling lead',result,flush=True)
  if not os.getenv('SOURCE'):assert result[0]==0 and result[1]>0
- for g in range(6):
+ for g in range(9):
   peak,rms,nodes=p.evaluate("""async genre=>{
-   doc={...blank(),genre,radio:true,seed:4210,levels:Array(11).fill(120),
-     lines:names.map((_,c)=>({c,w:17,p:[0,c*92,500,990-c*97,1000,c*92]}))};
+   doc={...blank(),genre,radio:true,seed:4210,levels:Array(12).fill(120),
+     lines:names.map((_,c)=>({c,w:17,p:[0,c*84,500,990-c*86,1000,c*84]}))};
    update();let sr=32000,t=.04,nodes=0;
    audio=new OfflineAudioContext(2,Math.ceil(sr*(32*15/tempo()+.25)),sr);
    for(const type of ['createOscillator','createBufferSource']){
