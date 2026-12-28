@@ -1,4 +1,4 @@
-# Reedloop Vibe 4.1
+# Reedloop Vibe 4.2
 
 An offline musical sketchbook. Open assets/index.html in a modern browser or use the Android app. The Vibe package installs alongside original Reedloop. Its Vibe2 JSON drawings are separate from classic sequencer projects.
 
@@ -179,3 +179,11 @@ Steelpan is the blue marker at the bottom right of the phone palette. Tap for a 
 - Dark ambient uses 60 BPM, slow drones, distant metal and drifting delays.
 
 Run test_steelpan.py to check migration, drawing, independent muting, pitch and buffered playback. Run demo_genres.py with Chromium, Playwright and ffmpeg for four eight-second clips. The solo is followed by the same picture in each new genre in the order above.
+
+## 4.2 • Gallery
+
+Open Gallery in the editor header. Give the current sketch a title or leave it blank for a dated title. Save stores an independent copy. Tap a thumbnail to open its drawing, arrangement seed, genre, effects, mix and Radio settings. Device preferences and the second pinned drawing remain separate. Use the star to favorite a copy, filter by title or genre, or use Edit to rename or delete. Deletion takes two taps.
+
+Undo returns to the previous canvas during the session. Restore previous canvas at the bottom of Gallery keeps the last different nonempty canvas replaced by opening a gallery drawing. This single recovery slot survives restart. Gallery uses IndexedDB on this device. Clearing app data or uninstalling may erase it. Open each drawing you want to back up, then choose Gallery → Files & help → Export.
+
+Run python test_gallery.py with Playwright and Chromium for restart, filtering, favorites, recovery and editing tests.

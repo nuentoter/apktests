@@ -265,9 +265,43 @@ body.focus:not(.stage) main{display:flex;gap:5px;padding:6px}
 @media(min-width:601px) and (max-width:779px) and (min-height:530px){
  #pens{grid-template-columns:repeat(6,minmax(0,1fr))}
 }
+#menu{letter-spacing:0;background:#d0bbff;color:#251845}
+@media(max-width:430px){main header small,#mixBtn svg{display:none}main header{gap:4px}#menu,#new,#mixBtn{padding:0 7px}}
+@media(max-width:360px),(max-height:529px) and (max-width:640px){main header h1{font-size:17px}#menu,#new,#mixBtn{padding:0 6px;font-size:12px}}
+@media(max-width:340px),(max-height:529px) and (max-width:640px){main header>svg{display:none}}
+#gallery{width:min(95vw,760px);max-height:94vh;max-height:94dvh;padding:0 15px 18px;background:#f6f2eb;overflow:auto}
+#gallery header{position:sticky;top:0;padding:11px 0;z-index:1;background:#f6f2eb}
+#gallery header h1{font-size:25px}
+#gallery header button,#gallery .tools button{background:#eae4da;font-size:13px}
+#gallery input{font:16px system-ui;color:#262339;border:1px solid #dad4cb;background:white;border-radius:12px;min-height:43px;min-width:0;flex:1;padding:0 10px;user-select:text;-webkit-user-select:text}
+#gallery .capture{padding:13px;border-radius:16px;background:linear-gradient(116deg,#382d58,#211e34);color:white}
+#gallery .capture label{display:block;font-size:13px;font-weight:650;margin-bottom:8px}
+#gallery .capture button{flex:none;background:#ffa488;color:#241831;font-size:14px}
+#gallery .tools{display:flex;gap:6px;margin:12px 0}
+#gallery #favorites[aria-pressed=true]{background:#4e3396;color:white}
+#gallery #feedback{margin:10px 0;font-size:13px;color:#534670;overflow-wrap:anywhere}
+#gallery #tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(130px,46%),1fr));gap:10px}
+#gallery article{background:#fffaf0;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;border:1px solid #e6dfd2;min-width:0}
+#gallery article button{background:transparent;border-radius:0;min-width:0}
+#gallery .tile{display:block;padding:0;width:100%;text-align:left}
+#gallery .tile img{display:block;width:100%;aspect-ratio:1.54;object-fit:cover;background:#fffaf0}
+#gallery .tile b,#gallery .tile span{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;margin:0 9px}
+#gallery .tile b{font-size:14px;margin-top:7px}
+#gallery .tile b{white-space:normal;overflow-wrap:anywhere;line-height:1.23}
+#gallery .tile span{white-space:pre-line;font-weight:500;line-height:1.33;font-size:12px;color:#6c6279;margin-top:3px;margin-bottom:8px}
+#gallery article .row{border-top:1px solid #ece4d6;gap:0}
+#gallery .star{font-size:21px;color:#6942ca}
+#gallery .manage{font-size:13px}#gallery article .star[aria-pressed=true]{background:#e7ddff}
+#gallery .footnote{color:#665f73;font-size:12px;margin:13px 0 0}
+#gallery [hidden]{display:none!important}
+#gallery #recover{font-size:13px;width:100%;background:#e5ddfa}
+#editEntry input{width:100%;margin:13px 0}
+#editEntry .danger{color:#a32140}
+#editEntry p{font-size:14px;overflow-wrap:anywhere}
+#gallery #emptyGallery{padding:25px 10px;text-align:center;font-size:14px;color:#71687b}
 </style>
 <main>
-<header><svg style="width:39px;height:38px" viewBox="0 0 40 40"><path stroke="#6744db" stroke-width="6" d="M4 24 Q17 -12 16 20 T36 15"/><path stroke="#f05c42" stroke-width="6" d="M5 32L33 8"/></svg><h1>Reedloop</h1><small>VIBE</small><button id=mixBtn class=push><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4v9m0 5v2M12 4v3m0 5v8M19 4v10m0 5v1M2 14h6m1-6h6m1 7h6"/></svg>Mix</button><button id=new>＋ New</button><button id=menu aria-label="Project and help">•••</button></header>
+<header><svg style="width:39px;height:38px" viewBox="0 0 40 40"><path stroke="#6744db" stroke-width="6" d="M4 24 Q17 -12 16 20 T36 15"/><path stroke="#f05c42" stroke-width="6" d="M5 32L33 8"/></svg><h1>Reedloop</h1><small>VIBE</small><button id=mixBtn class=push><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4v9m0 5v2M12 4v3m0 5v8M19 4v10m0 5v1M2 14h6m1-6h6m1 7h6"/></svg>Mix</button><button id=new>＋ New</button><button id=menu aria-label="Gallery">Gallery</button></header>
 <div class=row id=style><select id=genre aria-label="Genre"><option>80s Synthwave</option><option>Psytrance</option><option>DnB / Jungle</option><option>IDM</option><option>Trip Hop</option><option>Classic</option><option>Lo-fi</option><option>Dungeon synth</option><option>Dark ambient</option></select><strong id=tempo></strong><button id=radioBtn class=push><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 8q-4 4 0 8M15 8q4 4 0 8M6 4q-8 8 0 16M18 4q8 8 0 16M12 12h.1"/></svg>Radio</button><button id=guide>FX + Roles</button></div>
 <div id=paper><canvas id=art></canvas><canvas id=overlay></canvas><div id=hint hidden><b>Draw your first sound</b><br>Choose a color, then make a mark.</div><div id=toast hidden></div></div>
 <nav><button id=undo aria-label=Undo><svg viewBox="0 0 24 24"><path d="M9 4L3 10l6 6M4 10h11a5 5 0 010 10h-3"/></svg></button><button id=redo aria-label=Redo><svg style="transform:scaleX(-1)" viewBox="0 0 24 24"><path d="M9 4L3 10l6 6M4 10h11a5 5 0 010 10h-3"/></svg></button><select hidden id=organMenu aria-label="Organ sound"></select><span id=role></span><select id=bowStyle aria-label="Strings articulation" hidden><option>Auto</option><option>Bow</option><option>Pluck</option><option>Stab</option></select><button id=erase class=push aria-label="Erase whole strokes"><svg viewBox="0 0 24 24"><path d="M3 14L15 2l7 7-11 11H9zM9 8l7 7M9 20h13"/></svg></button><button id=width aria-label="Marker thickness"><i></i></button><button id=focus aria-label="Expand drawing canvas" aria-pressed=false><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button></nav>
@@ -275,6 +309,22 @@ body.focus:not(.stage) main{display:flex;gap:5px;padding:6px}
 <footer><button id=play>▷ Play</button><button id=remix><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path stroke-width="3" d="M8 8h.1M12 12h.1M16 16h.1"/></svg>Remix</button><select id=feel aria-label="Tempo"><option>Drift</option><option>Groove</option><option>Rush</option></select></footer>
 </main>
 <div hidden id=exitNotice>Tap the artwork to return</div><button hidden id=resume>Tap to start audio</button>
+<dialog id=gallery aria-labelledby=galleryTitle>
+<header><h1 id=galleryTitle>Gallery</h1><button class=push id=galleryFiles>Files & help</button><button id=galleryDone>Done</button></header>
+<form class=capture id=saveDrawing><label for=drawingName>Save a copy of the current drawing</label>
+<div class=row><input id=drawingName maxlength=60 placeholder="Drawing name" autocomplete=off><button id=storeDrawing>Save</button></div></form>
+<div class=tools><input type=search id=findDrawing placeholder="Title or genre" aria-label="Search by title or genre"><button id=favorites aria-pressed=false>★ Favorites</button></div>
+<p role=status id=feedback></p>
+<p id=emptyGallery hidden></p><div id=tiles></div>
+<p class=footnote>Tap a picture to open it. Copies stay on this device. Use Files &amp; help → Export to back up the open drawing.</p>
+<p><button id=recover hidden>Restore previous canvas</button></p>
+</dialog>
+<dialog id=editEntry aria-labelledby=editTitle><form id=editForm>
+<header><h1 id=editTitle>Edit drawing</h1><button id=cancelEdit type=button class=push>Cancel</button></header>
+<input aria-label="New name" maxlength=60 id=editName required>
+<div class=row><button type=button class=danger id=deleteEntry>Delete</button><button id=renameEntry>Rename</button></div>
+<p role=status id=editStatus></p>
+</form></dialog>
 <dialog id=station>
 <header><h1>Radio</h1><button class=push id=done>Done</button></header>
 <div id=deck>
@@ -1125,7 +1175,135 @@ function restoreProject(str){try{let d=parse(str);halt();commit(d)}catch{say('Ch
 $('undo').onclick=()=>{if(past.length){future.push(doc);doc=past.pop();update()}};
 $('redo').onclick=()=>{if(future.length){past.push(doc);doc=future.pop();update()}};
 $('new').onclick=()=>{halt();choose(ink);commit({...blank(),genre:doc.genre,feel:doc.feel,fx:doc.fx,evolve:doc.evolve,organ:doc.organ,levels:doc.levels,calm:doc.calm,gesture:doc.gesture!==false,memory:doc.memory,synth:doc.synth,balance:doc.balance,radio:doc.radio,scene:doc.scene,background:doc.background})};
-$('guide').onclick=$('menu').onclick=()=>$('help').showModal();
+// Gallery titles and thumbnails live apart from the editor and exported scenes.
+const gallery=$('gallery'),editor=$('editEntry');
+let galleryDB,entries=[],starred=false,busy=false;
+async function galleryStore(mode,action){
+ if(!galleryDB)galleryDB=await new Promise((resolve,reject)=>{
+  const req=indexedDB.open('reedloop-sketches',1);
+  req.onupgradeneeded=()=>{for(const n of ['cards','projects'])req.result.createObjectStore(n)};
+  req.onerror=req.onblocked=()=>reject(Error('Storage unavailable'));
+  req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>{db.close();galleryDB=null};resolve(db)}
+ });
+ return new Promise((resolve,reject)=>{
+  const tx=galleryDB.transaction(['cards','projects'],mode);
+  tx.onabort=()=>reject(tx.error);
+  let req;
+  try{req=action(tx.objectStore('cards'),tx.objectStore('projects'))}
+  catch(e){tx.abort();reject(e);return}
+  tx.oncomplete=()=>resolve(req?.result)
+ })
+}
+function thumbnail(){
+ const paper=document.createElement('canvas');paper.width=320;paper.height=208;
+ const pen=paper.getContext('2d');
+ pen.fillStyle='#fffaf0';pen.fillRect(0,0,320,208);
+ for(const l of doc.lines){path(l,pen,paper);pen.stroke()}
+ return paper.toDataURL('image/png')
+}
+async function withStorage(action){
+ if(busy)return;
+ busy=true;gallery.inert=true;editor.inert=true;
+ try{await action()}catch(e){
+  const message=e?.name==='QuotaExceededError'?'Device storage is full. Export a backup.':'Cannot access this drawing. Try Files & help → Export for the current canvas.';
+  $(editor.open?'editStatus':'feedback').textContent=message
+ }finally{busy=false;gallery.inert=false;editor.inert=false}
+}
+function displayEntries(){
+ const q=$('findDrawing').value.trim().toLowerCase(),grid=$('tiles');
+ grid.replaceChildren();
+ const visible=entries.filter(e=>(!starred||e.star)&&[e.name,e.genre].join(' ').toLowerCase().includes(q));
+ $('emptyGallery').hidden=!!visible.length;
+ $('emptyGallery').textContent=entries.length?'No matching drawings.':'Save your first drawing above.';
+ for(const e of visible){
+  const card=document.createElement('article');
+  card.innerHTML='<button class=tile><img alt="" loading=lazy><b></b><span></span></button><div class=row><button class=star></button><button class=manage>Edit</button></div>';
+  card.querySelector('img').src=e.image;
+  card.querySelector('b').textContent=e.name;
+  card.querySelector('span').textContent=e.genre+'\n'+e.bpm+' BPM';
+  card.querySelector('.tile').onclick=()=>openDrawing(e.id);
+  const star=card.querySelector('.star');
+  star.textContent=e.star?'★':'☆';star.setAttribute('aria-pressed',!!e.star);
+  star.setAttribute('aria-label','Favorite '+e.name);
+  star.onclick=()=>withStorage(async()=>{
+   const updated={...e,star:!e.star};
+   await galleryStore('readwrite',cards=>cards.put(updated,e.id));
+   e.star=updated.star;displayEntries()
+  });
+  card.querySelector('.manage').onclick=()=>editDrawing(e);
+  grid.append(card)
+ }
+}
+function resetSearch(){
+ $('findDrawing').value='';starred=false;$('favorites').setAttribute('aria-pressed',false)
+}
+$('favorites').onclick=()=>{starred=!starred;$('favorites').setAttribute('aria-pressed',starred);displayEntries()};
+$('findDrawing').oninput=displayEntries;
+$('menu').onclick=()=>{
+ if(embedded||busy)return;
+ resetSearch();$('feedback').textContent='Loading…';$('storeDrawing').disabled=!doc.lines.length;
+ gallery.showModal();gallery.scrollTop=0;
+ withStorage(async()=>{
+  entries=(await galleryStore('readonly',cards=>cards.getAll())).sort((a,b)=>b.time-a.time);
+  $('recover').hidden=!(await galleryStore('readonly',(_,projects)=>projects.count('previous')));
+  $('feedback').textContent=doc.lines.length?entries.length+' saved on this device':'Draw a stroke before saving.';
+  displayEntries()
+ })
+};
+$('galleryDone').onclick=()=>gallery.close();
+$('galleryFiles').onclick=()=>{gallery.close();$('help').showModal();$('help').scrollTop=$('help').scrollHeight};
+$('saveDrawing').onsubmit=event=>{
+ event.preventDefault();
+ if(!doc.lines.length)return;
+ withStorage(async()=>{
+  const time=Date.now(),id=time+'-'+seed(),genre=$('genre').selectedOptions[0].textContent;
+  const name=$('drawingName').value.trim()||genre+' · '+new Date(time).toLocaleString();
+  const data=JSON.stringify(doc);parse(data);
+  const card={id,time,name,genre,bpm:tempo(),image:thumbnail(),star:false};
+  await galleryStore('readwrite',(cards,projects)=>{cards.add(card,id);projects.add(data,id)});
+  entries.unshift(card);resetSearch();$('drawingName').value='';displayEntries();
+  $('feedback').textContent='Saved “'+name+'”';gallery.scrollTop=0
+ })
+};
+function openDrawing(id){
+ withStorage(async()=>{
+  const raw=await galleryStore('readonly',(_,projects)=>projects.get(id));
+  const loaded=parse(raw);
+  delete loaded.pin;
+  if(doc.lines.length&&raw!==JSON.stringify(doc))
+   await galleryStore('readwrite',(_,projects)=>projects.put(JSON.stringify(doc),'previous'));
+  halt();gallery.close();commit(loaded);say('Opened · Undo returns to your canvas')
+ })
+}
+$('recover').onclick=()=>openDrawing('previous');
+function editDrawing(e){
+ const field=$('editName'),del=$('deleteEntry');
+ let confirmDelete=false;
+ field.value=e.name;del.textContent='Delete';$('editStatus').textContent='';
+ editor.showModal();
+ $('editForm').onsubmit=event=>{
+  event.preventDefault();const name=field.value.trim();
+  if(!name){$('editStatus').textContent='Enter a name.';return}
+  withStorage(async()=>{
+   await galleryStore('readwrite',cards=>cards.put({...e,name},e.id));
+   e.name=name;editor.close();displayEntries();$('feedback').textContent='Renamed to “'+name+'”'
+  })
+ };
+ del.onclick=()=>{
+  if(!confirmDelete){
+   confirmDelete=true;del.textContent='Delete copy';
+   $('editStatus').textContent='Delete “'+e.name+'” from this gallery? This cannot be undone.';return
+  }
+  withStorage(async()=>{
+   await galleryStore('readwrite',(cards,projects)=>{cards.delete(e.id);projects.delete(e.id)});
+   entries=entries.filter(item=>item.id!==e.id);editor.close();displayEntries();
+   $('feedback').textContent='Deleted “'+e.name+'”'
+  })
+ }
+}
+$('cancelEdit').onclick=()=>editor.close();
+
+$('guide').onclick=()=>$('help').showModal();
 $('close').onclick=()=>$('help').close();
 $('demo').onclick=()=>{$('help').close();halt();commit({...example(),genre:doc.genre,fx:doc.fx,evolve:doc.evolve,organ:doc.organ,levels:doc.levels,calm:doc.calm,gesture:doc.gesture!==false,memory:doc.memory,synth:doc.synth,balance:doc.balance,radio:doc.radio,scene:doc.scene,background:doc.background})};
 $('save').onclick=()=>{
@@ -1151,12 +1329,12 @@ function choose(c){
 names.forEach((n,c)=>{let b=document.createElement('button');b.innerHTML='<i><svg aria-hidden=true viewBox="0 0 32 22"><path d="'+penSymbols[c]+'"></path></svg></i>'+n;b.style.setProperty('--ink',colors[c]);b.onclick=()=>{choose(c);if(c===11)say('Steelpan · tap a note or draw a phrase');if(c===7)say(organTips[organId()]);if(c===10)say("Low cello · high violin · choose a stroke style");if(c===9)say('Gray · steady kick · higher hits harder');if(c===8)say('Low = sparse · High = busy')};$('pens').append(b)});
 $('erase').onclick=()=>{if(eraser)return choose(ink);eraser=true;$('pens').children[ink].setAttribute('aria-pressed',false);$('erase').setAttribute('aria-pressed',true);$('erase').classList.add('on');$('pens').children[ink].classList.remove('chosen');say('Touch a stroke to erase it')};
 $('width').onclick=()=>{size=(size+1)%4;choose(ink)};
-function path(l){
- let p=l.p,X=art.width/1000,Y=art.height/1000;
- ctx.beginPath();ctx.moveTo(p[0]*X,p[1]*Y);
- if(p.length===2)ctx.lineTo(p[0]*X+.01,p[1]*Y);
- for(let i=2;i<p.length;i+=2)ctx.lineTo(p[i]*X,p[i+1]*Y);
- ctx.lineWidth=l.w*Math.min(X,Y);ctx.lineCap=ctx.lineJoin='round';ctx.strokeStyle=colors[l.c]
+function path(l,pen=ctx,paper=art){
+ let p=l.p,X=paper.width/1000,Y=paper.height/1000;
+ pen.beginPath();pen.moveTo(p[0]*X,p[1]*Y);
+ if(p.length===2)pen.lineTo(p[0]*X+.01,p[1]*Y);
+ for(let i=2;i<p.length;i+=2)pen.lineTo(p[i]*X,p[i+1]*Y);
+ pen.lineWidth=l.w*Math.min(X,Y);pen.lineCap=pen.lineJoin='round';pen.strokeStyle=colors[l.c]
 }
 let score;
 // Bin each stroke horizontally. Keep the vertical extent of every ink color.
